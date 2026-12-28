@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Your report · ShadowTrace</title>
+    <meta name="theme-color" content="#dfe4eb" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <style>
+      html,
+      body {
+        background: #dfe4eb;
+      }
+    </style>
+  </head>
+  <body class="report">
+    <a class="skip" href="#main">Skip to the report</a>
+    <div class="story" hidden></div>
+    <header class="r-head">
+      <a class="brand" href="/" aria-label="ShadowTrace home">
+        <svg viewBox="8 6 48 48" aria-hidden="true">
+          <path d="M14 40L40 12a14 14 0 0 1 12 20z" fill="#8fa1bd" opacity=".75" />
+          <circle cx="43" cy="22" r="13" class="lamp" />
+          <path d="M8 46l8-8 6 6-8 8z" fill="currentColor" />
+        </svg>
+        <span><b>SHADOWTRACE</b></span>
+      </a>
+      <nav class="r-nav" aria-label="Report"></nav>
+      <div class="r-acts">
+        <button class="btn ghost compact" data-delete>Delete chat</button>
+        <a class="btn main compact" href="/#upload">New chat</a>
+      </div>
+    </header>
+    <div class="r-body">
+      <main id="main" tabindex="-1">
+        <div class="r-chat"><b></b><span></span></div>
+        <div class="r-filters" hidden></div>
+        <nav class="r-subs" aria-label="In this part" hidden></nav>
+        <div class="r-page" aria-live="off"></div>
+      </main>
+    </div>
+    <dialog class="case r-dialog" aria-labelledby="f-title"></dialog>
+    <noscript>The report needs JavaScript.</noscript>
+    <script type="module" src="/src/report.js"></script>
+  </body>
+</html>

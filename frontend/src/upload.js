@@ -1,24 +1,8 @@
 // The upload window: sends the chat to the backend and shows the first findings.
-const API = import.meta.env.VITE_API_URL ?? '';
-const number = new Intl.NumberFormat('en');
+import { busiest, call, count, hourName, minutes, saved } from './api.js';
+
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-async function call(path, { token, ...options } = {}) {
-  let res;
-  try {
-    res = await fetch(API + path, { ...options, headers: token ? { Authorization: `Bearer ${token}` } : {} });
-  } catch (error) {
-    if (error.name === 'AbortError') throw error;
-    throw new Error('ShadowTrace can’t be reached. Check your connection and try again.');
-  }
-  if (res.status === 204) return null;
-  const body = await res.json().catch(() => null);
-  if (res.ok && body) return body;
-  if (typeof body?.detail === 'string') throw new Error(body.detail);
-  throw new Error('ShadowTrace isn’t answering right now. Please try again in a few minutes.');
-}
-
-const hourName = (h) => (h % 24 === 0 ? 'midnight' : h === 12 ? 'noon' : `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`);
 const make = (tag, text, className) => {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text; // names come from the file: never as HTML
@@ -32,6 +16,7 @@ export function setUpUpload({ onOpen, onClose }) {
   const input = $('input[type=file]');
   const drop = $('.drop');
   let chat = null; // { id, token, file, order }
+  const old = saved.get(); // opened in this tab before a reload: a new upload replaces it
   let job = null;
 
   const show = (step) => {
@@ -48,6 +33,7 @@ export function setUpUpload({ onOpen, onClose }) {
 
   const open = () => {
     clearErrors();
+    $('[data-back]').hidden = !saved.get();
     show(chat ? 'found' : 'choose');
     if (!box.open) {
       box.showModal();
@@ -60,6 +46,7 @@ export function setUpUpload({ onOpen, onClose }) {
     const { id, token } = chat;
     await call(`/api/chats/${id}`, { method: 'DELETE', token });
     chat = null;
+    saved.clear();
   };
 
   async function investigate(file, order = 'auto', conversation) {
@@ -68,6 +55,7 @@ export function setUpUpload({ onOpen, onClose }) {
     clearErrors();
     show('reading');
     try {
+      chat ??= old && { ...old, file: null };
       await remove().catch(() => (chat = null)); // the old chat may have expired already
       const form = new FormData();
       form.append('file', file);
@@ -78,6 +66,7 @@ export function setUpUpload({ onOpen, onClose }) {
       const info = await call('/api/chats', { method: 'POST', body: form, signal: mine.signal });
       if (info.choose) return choose(file, info.choose);
       chat = { id: info.chat_id, token: info.token, file, order: info.date_order };
+      saved.set({ id: chat.id, token: chat.token });
       const get = (part) => call(`/api/chats/${chat.id}/${part}`, { token: chat.token, signal: mine.signal });
       const [people, activity] = await Promise.all([get('people'), get('activity')]);
       render(info, people, activity);
@@ -98,7 +87,7 @@ export function setUpUpload({ onOpen, onClose }) {
           .filter((o) => o.name.toLowerCase().includes(find.value.trim().toLowerCase()))
           .map((o) => {
             const button = make('button');
-            button.append(make('b', o.name), make('span', `${number.format(o.messages)} ${o.messages === 1 ? 'message' : 'messages'}`)); // prettier-ignore
+            button.append(make('b', o.name), make('span', count(o.messages, 'message'))); // prettier-ignore
             button.addEventListener('click', () => investigate(file, 'auto', o.key));
             const li = make('li');
             li.append(button);
@@ -116,8 +105,8 @@ export function setUpUpload({ onOpen, onClose }) {
   function render(info, people, activity) {
     const date = (d) => day.format(new Date(`${String(d).slice(0, 10)}T00:00:00Z`));
     const n = info.participants.length;
-    $('.summary').textContent =
-      `${number.format(info.message_count)} messages from ${number.format(n)} ${n === 1 ? 'person' : 'people'}, ` +
+    $('[data-step=found] .summary').textContent =
+      `${count(info.message_count, 'message')} from ${count(n, 'person', 'people')}, ` +
       `${date(info.first_date)} to ${date(info.last_date)}.`;
     $('.dates').hidden = info.date_order_certain;
 
@@ -135,8 +124,7 @@ export function setUpUpload({ onOpen, onClose }) {
 
     const hours = Array(24).fill(0);
     for (const h of activity.by_hour) hours[h.hour] = h.messages;
-    const three = hours.map((v, i) => v + hours[(i + 1) % 24] + hours[(i + 2) % 24]);
-    const start = three.indexOf(Math.max(...three));
+    const [start] = busiest(hours);
     const hot = [start, (start + 1) % 24, (start + 2) % 24];
     const peak = `Busiest from ${hourName(start)} to ${hourName((start + 3) % 24)}`;
     $('.peak').textContent = peak;
@@ -146,7 +134,7 @@ export function setUpUpload({ onOpen, onClose }) {
       ...hours.map((v, i) => {
         const bar = make('i', null, hot.includes(i) ? 'hot' : '');
         bar.style.setProperty('--h', v / high);
-        bar.title = `${hourName(i)}: ${number.format(v)} messages`;
+        bar.title = `${hourName(i)}: ${count(v, 'message')}`;
         return bar;
       }),
     );
@@ -155,7 +143,7 @@ export function setUpUpload({ onOpen, onClose }) {
     const starter = [...people.conversation_starters].sort((a, b) => b.conversations - a.conversations)[0];
     if (starter) facts.push(['Starts most conversations', starter.user]);
     const quick = [...people.average_reply_minutes].filter((r) => r.minutes != null).sort((a, b) => a.minutes - b.minutes)[0]; // prettier-ignore
-    if (quick) facts.push(['Replies fastest', `${quick.user}, ${quick.minutes < 1 ? 'under a minute' : `about ${Math.round(quick.minutes)} min`}`]); // prettier-ignore
+    if (quick) facts.push(['Replies fastest', `${quick.user}, ${minutes(quick.minutes)}`]); // prettier-ignore
     $('.facts').replaceChildren(
       ...facts.map(([k, v]) => {
         const row = make('div');

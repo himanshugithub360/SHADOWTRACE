@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 import io
+import threading
+import time
 from datetime import date
 from typing import Annotated, Literal
 
+import pandas as pd
+import regex
 from fastapi import APIRouter, HTTPException, Query, Response
 from PIL import Image
+from wordcloud import WordCloud
 
 from ..engine import (
     MAX_TOPIC_MESSAGES, analytics, config, helper, nlp_helper, sentiment, spread_sample, topics, toxicity, utils,
 )
-from ..selection import CurrentChat, CurrentSelection, require_person
-from ..serialize import clean, counts, crosstab, records
+from ..selection import CurrentSelection, Selection, require_person
+from ..serialize import by_period, clean, counts, crosstab, records
 from ..streamlit_stub import use_cache
 
 router = APIRouter(prefix="/api/chats/{chat_id}", tags=["Analysis"])
@@ -89,12 +94,40 @@ def compare(sel: CurrentSelection, a: str, b: str) -> list[dict]:
         return records(analytics.compare_users(sel.everyone, a, b))
 
 
+# Finding topics keeps the processor busy: several at once take twice as long as one after another.
+_one_topic_model = threading.Lock()
+
+REPLY_STEPS = [0, 1, 2, 5, 10, 15, 30, 60, 120, 360]  # minutes
+
+
+def _reply_spread(minutes: pd.Series) -> list[dict]:
+    """How many replies took under a minute, 1 to 2 minutes, and so on."""
+    sizes = pd.cut(minutes, REPLY_STEPS + [float("inf")], right=False).value_counts(sort=False)
+    return [
+        {"from_minutes": start, "to_minutes": end, "replies": int(count)}
+        for start, end, count in zip(REPLY_STEPS, REPLY_STEPS[1:] + [None], sizes)
+    ]
+
+
+def _cloud_words(sel: Selection, limit: int = 70) -> list[dict]:
+    """The words of the old app's word cloud, with their counts, for the page to draw."""
+    df = sel.df[sel.df["user"] != config.GROUP_NOTIFICATION_USER]
+    texts = df.loc[df["message"] != config.MEDIA_PLACEHOLDER, "message"].str.replace(r"\S*(?:://|www\.)\S*", " ", regex=True)
+    skip = helper._load_stopwords()
+    words = " ".join(word for text in texts for word in text.lower().replace("’", "'").split() if word not in skip)
+    # single words only: pairs would join words that a removed small word stood between
+    found = WordCloud(collocations=False, min_word_length=2).process_text(words)
+    return [{"word": w, "count": n} for w, n in sorted(found.items(), key=lambda x: -x[1])
+            if len(w) <= 30][:limit]
+
+
 @router.get("/conversations")
 def conversations(sel: CurrentSelection, frequency: Frequency = "W") -> dict:
     # Replies only exist between people, so those figures start from everyone's
     # messages and are narrowed to the chosen person afterwards.
     with use_cache(sel.chat.cache):
         return {
+            "cloud": _cloud_words(sel),
             "words": records(helper.most_common_words(sel.person, sel.df), ["word", "count"]),
             "phrases": {
                 "two_words": records(analytics.top_ngrams(sel.person, sel.df, n=2)),
@@ -102,13 +135,15 @@ def conversations(sel: CurrentSelection, frequency: Frequency = "W") -> dict:
             },
             "emoji": records(helper.emoji_helper(sel.person, sel.df), ["emoji", "count"]),
             "emoji_by_month": records(analytics.emoji_timeline_monthly(sel.person, sel.df)),
+            "emoji_by_person": by_period(analytics.emoji_timeline_by_user(sel.everyone)),
             "shared_websites": records(analytics.shared_domains(sel.person, sel.df)),
             "message_length": records(analytics.message_length_stats(sel.person, sel.df)),
             "longest_message": clean(analytics.longest_message_details(sel.person, sel.df)),
             "message_frequency": records(analytics.message_frequency(sel.person, sel.df, freq=frequency)),
-            "conversations_started": records(
+            "conversations_started": by_period(
                 analytics.conversation_starters_by_period(sel.everyone, freq=frequency)),
             "replies": clean(analytics.response_time_stats(sel.person, sel.everyone)),
+            "reply_spread": _reply_spread(analytics.response_time_histogram_data(sel.person, sel.everyone)),
             "reply_trend": records(analytics.response_time_trend(sel.person, sel.everyone)),
             "weekly_report": analytics.generate_weekly_report(sel.person, sel.df),
         }
@@ -141,17 +176,44 @@ def mood(sel: CurrentSelection, frequency: Frequency = "M") -> dict:
 def chat_topics(
     sel: CurrentSelection,
     count: Annotated[int, Query(ge=2, le=12)] = 5,
-    method: Literal["tfidf", "yake"] = "tfidf",
+    method: Literal["tfidf", "yake", "keybert"] = "tfidf",
+    keyword_count: Annotated[int, Query(ge=5, le=40)] = 20,
+    only: Annotated[Literal["topics", "words"] | None, Query(
+        description="Finding topics takes seconds on a long chat, the words are quick")] = None,
 ) -> dict:
     with use_cache(sel.chat.cache):
-        keywords = topics.keywords_yake if method == "yake" else topics.keywords_tfidf
-        sample = spread_sample(nlp_helper.clean_messages(sel.df, sel.person), MAX_TOPIC_MESSAGES)
-        return {
-            "topics": records(topics.topic_model(sel.person, sample, n_topics=count)),
-            "topics_messages_checked": len(sample),
-            "keywords": records(keywords(sel.person, sel.df)),
+        available = ["tfidf"] + ["yake"] * topics.YAKE_AVAILABLE + ["keybert"] * topics.KEYBERT_AVAILABLE
+        if method not in available:
+            raise HTTPException(422, "This way of finding keywords isn't installed on this server.")
+        keywords = {"tfidf": topics.keywords_tfidf, "yake": topics.keywords_yake,
+                    "keybert": topics.keywords_keybert}[method]
+        found = {}
+        if only != "words":
+            sample = spread_sample(nlp_helper.clean_messages(sel.df, sel.person), MAX_TOPIC_MESSAGES)
+            with _one_topic_model:
+                groups = topics.topic_model(sel.person, sample, n_topics=count)
+            found = {"topics": records(groups), "topics_messages_checked": len(sample)}
+        if only == "topics":
+            return found
+        return found | {
+            "keywords": records(keywords(sel.person, sel.df, top_n=keyword_count)),
+            "keyword_methods": available,
             "distinctive_words_by_person": records(sentiment.important_words_by_user(sel.everyone)),
+            "distinctive_words_by_month": records(sentiment.important_words_by_month(sel.person, sel.df)),
         }
+
+
+@router.get("/words/similar", summary="Words used in the same messages, or how close two words are")
+def similar_words(
+    sel: CurrentSelection,
+    word: Annotated[str, Query(min_length=1, max_length=60)],
+    other: Annotated[str, Query(max_length=60)] = "",
+) -> dict:
+    with use_cache(sel.chat.cache):
+        if other.strip():
+            return {"similarity": nlp_helper.word_similarity(sel.df, sel.person, word, other)}
+        found = nlp_helper.most_similar_words(sel.df, sel.person, word, top_n=15)
+        return {"words": [row for row in records(found) if row["similarity"] > 0]}
 
 
 @router.get("/quick-summary")
@@ -194,20 +256,32 @@ def language(sel: CurrentSelection) -> dict:
         }
 
 
+def _matches(texts: pd.Series, pattern: str) -> list[bool]:
+    """Python's own `re` can hang for hours on a badly written pattern, so this one has a time limit."""
+    try:
+        find = regex.compile(pattern, regex.IGNORECASE)
+        stop = time.monotonic() + 2
+        return [bool(find.search(text, timeout=max(stop - time.monotonic(), 0.001))) for text in texts]
+    except regex.error as exc:
+        raise HTTPException(422, "This search pattern isn't written correctly.") from exc
+    except TimeoutError as exc:
+        raise HTTPException(422, "This search pattern takes too long. Try a simpler one.") from exc
+
+
 @router.get("/messages", summary="Search messages by word, person and date")
 def messages(
-    chat: CurrentChat,
+    sel: CurrentSelection,
     q: Annotated[str, Query(max_length=200)] = "",
-    person: str | None = None,
     on: date | None = None,
+    pattern: Annotated[bool, Query(description="Read `q` as a regular expression")] = False,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> dict:
-    if person is not None:
-        require_person(chat, person)
-    df = chat.parsed.df
-    df = df[df["user"] != config.GROUP_NOTIFICATION_USER]
-    found = utils.search_messages(df, keyword=q, user=person, date=on)
+    df = sel.df[sel.df["user"] != config.GROUP_NOTIFICATION_USER]
+    if pattern and q:
+        df = df[_matches(df["message"], q)]
+        q = ""
+    found = utils.search_messages(df, keyword=q, date=on)
     return {"total": len(found), "offset": offset, "messages": records(found.iloc[offset:offset + limit])}
 
 

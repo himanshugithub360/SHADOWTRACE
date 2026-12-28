@@ -1,6 +1,7 @@
 # ShadowTrace website
 
 The opening page: a 3D story moved by scrolling, and the upload window that sends a chat to the backend.
+The report page (`/report.html`): first a story with one finding on each screen, then the dashboard with everything found in that chat.
 
 ## Run it
 
@@ -32,10 +33,19 @@ address and add the site to the backend's `ALLOWED_ORIGINS`.
 | `src/look.js`                                    | The colours of the 3D story                                                                                                                                      |
 | `src/rain.js`                                    | Falling rain and the splashes on the street                                                                                                                      |
 | `src/upload.js`                                  | Upload window and first findings                                                                                                                                 |
+| `report.html`, `src/report.js`, `src/report.css` | The report: sections, person and date filters, deleting the chat                                                                                                 |
+| `src/story.js`, `src/story.css`                  | The story: up to eight screens about the whole chat. A screen with nothing to tell is left out                                                                   |
+| `src/sections.js`                                | What each section of the report shows                                                                                                                            |
+| `src/charts.js`                                  | The report's charts                                                                                                                                              |
+| `src/assistant.js`                               | AI questions, written reports and search by meaning, after asking permission                                                                                     |
+| `src/api.js`                                     | Calls to the backend, and helpers shared by both pages                                                                                                           |
 | `tools/bake-detective.mjs`                       | Sculpts the detective into `public/detective.bin` (`npm run bake`, about 45 seconds)                                                                             |
 | `tools/record-opening.mjs`                       | Records the opening films in 4K and Full HD, and the still pictures. Run it again after changing the first scene. Add `story` for one 4K film of the whole story |
 | `tools/screens.html`, `tools/render-screens.mjs` | Source of the pictures on the phones, and the script that draws them into `public/screens`                                                                       |
 | `tools/make-sample-chat.py`                      | Writes the made-up sample chat                                                                                                                                   |
+
+The open chat's id and secret token are kept in `sessionStorage`, so the report survives a reload and is forgotten
+when the browser tab closes.
 
 Visitors who ask their device for less motion get still pictures instead of the moving camera.
 

@@ -149,9 +149,10 @@ def friendship(sel: CurrentSelection, body: Pair) -> dict:
 
 
 @router.post("/quality", summary="Conversation score; the explanation needs AI, the score does not")
-def quality(sel: CurrentSelection) -> dict:
+def quality(sel: CurrentSelection, explain: bool = False) -> dict:
+    """Nothing is sent to an AI provider unless `explain` is set."""
     with use_cache(sel.chat.cache):
-        if not ai_helper.is_ai_configured():
+        if not explain or not ai_helper.is_ai_configured():
             return clean({**ai_helper.compute_quality_score(sel.person, sel.df), "narrative": None})
         result = ai_helper.conversation_quality_score(sel.person, sel.df)
         if ai_helper._is_error_message(result["narrative"]):

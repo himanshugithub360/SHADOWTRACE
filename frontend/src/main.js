@@ -74,7 +74,11 @@ const showText = (p, k) => {
 
 // ---- scrolling
 const lenis = new Lenis({ autoRaf: false, anchors: true, stopInertiaOnNavigate: true });
-setUpUpload({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
+const openUpload = setUpUpload({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
+if (location.hash === '#upload') {
+  history.replaceState(null, '', '/'); // came from the report for a new chat
+  openUpload();
+}
 setUpFrame({ lenis, story });
 setUpEvidence();
 let size = { w: 1, h: 1 };

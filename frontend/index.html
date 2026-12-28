@@ -324,6 +324,7 @@
 
       <div data-step="choose">
         <h2 id="case-title">Upload a chat</h2>
+        <a class="link" href="/report.html" data-back hidden>Go back to your open report</a>
         <label class="drop">
           <input type="file" accept=".txt,.zip,.json,.csv" />
           <strong>Choose the file from your chat app</strong>
@@ -368,8 +369,9 @@
         <dl class="facts"></dl>
         <p class="error" role="alert" hidden></p>
         <div class="actions">
-          <button class="btn main" data-again>Upload another chat</button>
-          <button class="btn ghost" data-delete>Delete this chat now</button>
+          <a class="btn main" href="/report.html">Open the full report</a>
+          <button class="btn ghost" data-again>Upload another chat</button>
+          <button class="link" data-delete>Delete this chat now</button>
         </div>
       </div>
     </dialog>

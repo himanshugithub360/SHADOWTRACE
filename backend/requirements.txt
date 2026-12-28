@@ -16,6 +16,7 @@ vaderSentiment>=3.3.2
 langdetect>=1.0.9
 textstat>=0.7.3
 yake>=0.4.8
+regex>=2024.5
 
 # AI assistant and search
 langchain>=0.3

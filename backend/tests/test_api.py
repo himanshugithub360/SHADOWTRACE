@@ -129,6 +129,37 @@ def test_compare_and_search(client, chat):
     assert client.get(f"{url}/messages", headers=auth, params={"q": "(["}).json()["total"] == 0
 
 
+def test_search_patterns(client, chat, upload):
+    url, auth, messages = chat
+    get = lambda **params: client.get(f"{url}/messages", headers=auth, params={"pattern": True, **params})
+    assert get(q=r"^(yes|meeting)\b").json()["total"] == sum(t.startswith(("yes", "meeting")) for _, _, t in messages)
+    ben = sum(w == "Ben" and "beach" in t for _, w, t in messages)
+    assert get(q="bea.h", person="Ben").json()["total"] == ben
+    assert get(q="([").status_code == 422
+    slow = upload("25/03/25, 21:41 - Asha: " + "a" * 60 + "!").json()
+    auth = {"Authorization": f"Bearer {slow['token']}"}
+    started = time.monotonic()
+    client.get(f"/api/chats/{slow['chat_id']}/messages", headers=auth, params={"pattern": True, "q": "(a|aa)+$"})
+    assert time.monotonic() - started < 5
+
+
+def test_words_and_periods(client, chat):
+    url, auth, messages = chat
+    get = lambda path, **params: client.get(f"{url}/{path}", headers=auth, params=params)
+    talk = get("conversations", frequency="M").json()
+    assert sum(row["replies"] for row in talk["reply_spread"]) == talk["replies"]["reply_count"]
+    assert set(talk["conversations_started"][0]["values"]) <= {"Asha", "Ben", "Chitra"}
+    assert talk["conversations_started"][0]["period"].startswith("2024-11")
+    assert {"train", "tickets"} <= {w["word"] for w in get("words/similar", word="booked").json()["words"]}
+    assert 0 < get("words/similar", word="train", other="tickets").json()["similarity"] <= 1
+    assert get("words/similar", word="nosuchword").json() == {"words": []}
+    assert get("words/similar", word="nosuchword", other="train").json() == {"similarity": None}
+    assert len(get("topics", keyword_count=5).json()["keywords"]) == 5
+    assert set(get("topics", only="topics").json()) == {"topics", "topics_messages_checked"}
+    assert "topics" not in get("topics", only="words").json()
+    assert get("topics", method="keybert").status_code in (200, 422)
+
+
 def test_downloads(client, upload):
     body = upload("25/03/25, 21:41 - Asha: =1+1\n25/03/25, 21:42 - Ben: hi नमस्ते 😊").json()
     url, auth = f"/api/chats/{body['chat_id']}", {"Authorization": f"Bearer {body['token']}"}
@@ -165,7 +196,7 @@ def test_ai_with_a_provider(client, chat, monkeypatch):
     for name, params, data in [
         ("summary", {"period": "week"}, None), ("insights", {}, None), ("recommendations", {}, None),
         ("highlights", {}, None), ("personality", {"person": "Asha"}, None),
-        ("friendship", {}, {"person_a": "Asha", "person_b": "Ben"}), ("quality", {}, None),
+        ("friendship", {}, {"person_a": "Asha", "person_b": "Ben"}), ("quality", {"explain": True}, None),
     ]:
         response = client.post(f"{url}/ai/{name}", headers=auth, params=params, json=data)
         assert response.status_code == 200, (name, response.text)
@@ -173,6 +204,8 @@ def test_ai_with_a_provider(client, chat, monkeypatch):
     def broken(*args, **kwargs):
         raise ai_helper.AIRequestError(ai_helper.QUOTA_EXHAUSTED_MESSAGE)
     monkeypatch.setattr(ai_helper, "_cached_ai_request", broken)
+    # The score alone never contacts the provider.
+    assert client.post(f"{url}/ai/quality", headers=auth).json()["narrative"] is None
     assert client.post(f"{url}/ai/insights", headers=auth).status_code == 503
 
 

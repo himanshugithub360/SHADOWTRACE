@@ -41,6 +41,11 @@ def counts(series: pd.Series, label: str = "label", value: str = "count") -> lis
     return [{label: clean(k), value: clean(v)} for k, v in series.items()]
 
 
+def by_period(df: pd.DataFrame) -> list[dict]:
+    """A period-by-person table as [{period, values: {person: count}}]."""
+    return [{"period": clean(period), "values": clean(row.to_dict())} for period, row in df.iterrows()]
+
+
 def crosstab(df: pd.DataFrame) -> list[dict]:
     """A person-by-category table as [{user, values: {category: count}}]."""
     return [{"user": clean(user), "values": clean(row.to_dict())} for user, row in df.iterrows()]

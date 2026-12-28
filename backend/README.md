@@ -35,7 +35,8 @@ Run the tests with `.venv\Scripts\python -m pytest`.
 | `GET /conversations` | Words, phrases, emoji, websites, replies, weekly report |
 | `GET /mood`, `/topics`, `/language`, `/safety` | Text analysis |
 | `GET /quick-summary` | Key sentences, without AI |
-| `GET /messages?q=` | Message search |
+| `GET /words/similar?word=&other=` | Words used together, or how close two words are |
+| `GET /messages?q=&pattern=` | Message search, by word or pattern |
 | `GET /wordcloud.png`, `/export?format=csv` | Files (`csv`, `xlsx`, `pdf`) |
 | `POST /ai/ask`, `/ai/search`, `/ai/summary`, ... | AI features |
 
