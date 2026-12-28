@@ -1,0 +1,159 @@
+"""AI features. These send chat text to the configured AI provider."""
+from __future__ import annotations
+
+import logging
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from ..engine import ai_helper, config
+from ..selection import EVERYONE, CurrentSelection, Selection, require_person
+from ..serialize import clean
+from ..streamlit_stub import use_cache
+
+logger = logging.getLogger("uvicorn.error")
+
+status_router = APIRouter(prefix="/api/ai", tags=["AI"])
+router = APIRouter(prefix="/api/chats/{chat_id}/ai", tags=["AI"])
+
+
+class Turn(BaseModel):
+    question: str = Field(max_length=2000)
+    answer: str = Field(max_length=20000)
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    history: list[Turn] = Field(default=[], max_length=50)
+
+
+class SearchQuery(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    limit: int = Field(default=10, ge=1, le=30)
+
+
+class Pair(BaseModel):
+    person_a: str
+    person_b: str
+
+
+@status_router.get("/status", summary="Is AI set up, and which companies may receive chat text?")
+def ai_status() -> dict:
+    keys = config.PROVIDER_API_KEYS
+    return {
+        "available": ai_helper.is_ai_configured(),
+        "answers_from": [p for p, ready in ai_helper.configured_providers_status().items() if ready],
+        # Search by meaning sends the messages to one of these; with neither
+        # configured it runs entirely on this server.
+        "search_uses": [p for p in config.EMBEDDING_PROVIDER_PRIORITY if keys.get(p)],
+    }
+
+
+def _require_ai() -> None:
+    if not ai_helper.is_ai_configured():
+        raise HTTPException(503, "AI features are not set up on this server yet.")
+
+
+def _checked(text: str) -> str:
+    """ai_helper reports failures as ordinary text; turn those into errors."""
+    if ai_helper._is_error_message(text) or text.endswith("returned an empty response."):
+        # The visitor gets a general message; the owner needs the cause (a wrong key, no quota).
+        logger.warning("AI request failed: %s", text)
+        raise HTTPException(503, "The AI service couldn't answer right now. Please try again in a moment.")
+    return text
+
+
+def _index_key(sel: Selection) -> str:
+    return ai_helper.rag._fingerprint(sel.df)
+
+
+@router.post("/ask")
+def ask(sel: CurrentSelection, body: Question) -> dict:
+    with use_cache(sel.chat.cache):
+        # Simple counting questions are answered here, without any AI.
+        exact = ai_helper.try_deterministic_answer(body.question, sel.person, sel.df)
+        if exact is not None:
+            return {"answer": exact, "used_ai": False, "sources": []}
+        _require_ai()
+        key = _index_key(sel)
+        answer = _checked(ai_helper.ask_question(
+            body.question, sel.person, sel.df,
+            chat_history=[(turn.question, turn.answer) for turn in body.history], fingerprint=key,
+        ))
+        # Cached by the call above, so this does not search a second time.
+        sources = ai_helper.rag.retrieve(sel.df, body.question, fingerprint=key)
+        return {"answer": answer, "used_ai": True, "sources": clean(sources)}
+
+
+@router.post("/search", summary="Find messages by meaning")
+def search(sel: CurrentSelection, body: SearchQuery) -> list[dict]:
+    with use_cache(sel.chat.cache):
+        return clean(ai_helper.semantic_search(sel.df, body.query, k=body.limit, fingerprint=_index_key(sel)))
+
+
+_SUMMARIES = {
+    "all": ai_helper.ai_chat_summary,
+    "day": ai_helper.ai_daily_summary,
+    "week": ai_helper.ai_weekly_summary,
+    "month": ai_helper.ai_monthly_summary,
+}
+
+
+@router.post("/summary")
+def summary(sel: CurrentSelection, period: Literal["all", "day", "week", "month"] = "all") -> dict:
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        return {"text": _checked(_SUMMARIES[period](sel.person, sel.df))}
+
+
+@router.post("/insights")
+def insights(sel: CurrentSelection) -> dict:
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        return {"text": _checked(ai_helper.generate_insights(sel.person, sel.df))}
+
+
+@router.post("/recommendations")
+def recommendations(sel: CurrentSelection) -> dict:
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        return {"text": _checked(ai_helper.ai_recommendations(sel.person, sel.df))}
+
+
+@router.post("/highlights")
+def highlights(sel: CurrentSelection) -> dict:
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        return {"text": _checked(ai_helper.conversation_highlights(sel.person, sel.df))}
+
+
+@router.post("/personality")
+def personality(sel: CurrentSelection) -> dict:
+    if sel.person == EVERYONE:
+        raise HTTPException(422, "Choose one person first, using the person filter.")
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        return {"text": _checked(ai_helper.personality_analysis(sel.person, sel.df))}
+
+
+@router.post("/friendship")
+def friendship(sel: CurrentSelection, body: Pair) -> dict:
+    require_person(sel.chat, body.person_a)
+    require_person(sel.chat, body.person_b)
+    if body.person_a == body.person_b:
+        raise HTTPException(422, "Choose two different people.")
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        return {"text": _checked(ai_helper.friendship_analysis(sel.everyone, body.person_a, body.person_b))}
+
+
+@router.post("/quality", summary="Conversation score; the explanation needs AI, the score does not")
+def quality(sel: CurrentSelection) -> dict:
+    with use_cache(sel.chat.cache):
+        if not ai_helper.is_ai_configured():
+            return clean({**ai_helper.compute_quality_score(sel.person, sel.df), "narrative": None})
+        result = ai_helper.conversation_quality_score(sel.person, sel.df)
+        if ai_helper._is_error_message(result["narrative"]):
+            result["narrative"] = None
+        return clean(result)

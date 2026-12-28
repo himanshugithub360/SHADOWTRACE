@@ -1,0 +1,29 @@
+# ShadowTrace backend. Python 3.12 recommended.
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.18
+python-dotenv>=1.0
+
+# Used by the shared analysis modules in the project root
+pandas>=2.2,<3
+wordcloud>=1.9
+urlextract>=1.9
+emoji>=2.12
+openpyxl>=3.1
+reportlab>=4.0
+scikit-learn>=1.4
+vaderSentiment>=3.3.2
+langdetect>=1.0.9
+textstat>=0.7.3
+yake>=0.4.8
+
+# AI assistant and search
+langchain>=0.3
+langchain-core>=0.3
+langchain-community>=0.3
+langchain-text-splitters>=0.3
+langchain-google-genai>=2.0
+langchain-openai>=0.2
+langchain-groq>=0.2
+langchain-mistralai>=0.2
+faiss-cpu>=1.8
