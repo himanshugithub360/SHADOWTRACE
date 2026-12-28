@@ -19,17 +19,23 @@ address and add the site to the backend's `ALLOWED_ORIGINS`.
 
 ## What is where
 
-| File                                      | What it does                                                                                            |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `index.html`, `src/style.css`             | Words and looks                                                                                         |
-| `src/main.js`                             | Turns scrolling into the story, plays the opening film and hands over to the live 3D                    |
-| `src/painter.js`, `src/painter.worker.js` | Load and draw the 3D away from the page, and lower the sharpness on slow devices                        |
-| `src/scene.js`                            | The street, phones, clock, mood line and people                                                         |
-| `src/detective.js`                        | The detective's skeleton, walk and torch                                                                |
-| `src/upload.js`                           | Upload window and first findings                                                                        |
-| `tools/bake-detective.mjs`                | Sculpts the detective into `public/detective.bin` (`npm run bake`, about 45 seconds)                    |
-| `tools/record-opening.mjs`                | Records the opening film and its first picture. Run it again after changing the walk or the first scene |
-| `tools/screens.html`                      | Source of the pictures on the phones in `public/screens`                                                |
-| `tools/make-sample-chat.py`               | Writes the made-up sample chat                                                                          |
+| File                                             | What it does                                                                                                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`, `src/style.css`                    | Words and looks                                                                                                                                                  |
+| `src/main.js`                                    | Turns scrolling into the story, plays the opening film and hands over to the live 3D                                                                             |
+| `src/painter.js`, `src/painter.worker.js`        | Load and draw the 3D away from the page, and lower the sharpness on slow devices                                                                                 |
+| `src/scene.js`                                   | The street, phones, clock, mood line and people                                                                                                                  |
+| `src/detective.js`                               | The detective's skeleton, walk and torch                                                                                                                         |
+| `src/rain.js`                                    | Falling rain and the splashes on the street                                                                                                                      |
+| `src/upload.js`                                  | Upload window and first findings                                                                                                                                 |
+| `tools/bake-detective.mjs`                       | Sculpts the detective into `public/detective.bin` (`npm run bake`, about 45 seconds)                                                                             |
+| `tools/record-opening.mjs`                       | Records the opening films in 4K and Full HD, and the still pictures. Run it again after changing the first scene. Add `story` for one 4K film of the whole story |
+| `tools/screens.html`, `tools/render-screens.mjs` | Source of the pictures on the phones, and the script that draws them into `public/screens`                                                                       |
+| `tools/make-sample-chat.py`                      | Writes the made-up sample chat                                                                                                                                   |
 
 Visitors who ask their device for less motion get still pictures instead of the moving camera.
+
+The live 3D is drawn as sharply as the visitor's graphics card can manage at a steady speed, up to 4K wide, then
+sharpened to the full size of the screen (`SHARPNESS` in `src/painter.js`).
+
+The score on the report is `SCORE` in `src/scene.js`. It is part of the made-up example, not a real result.

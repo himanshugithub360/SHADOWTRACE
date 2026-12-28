@@ -1,12 +1,225 @@
-<!DOCTYPE html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=block" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;width:390px;height:806px;overflow:hidden;font:500 17px/1.32 "Instrument Sans";background:#e9e4da;color:#13201c}header{background:#fff;padding:50px 18px 12px;font-weight:700;font-size:20px}header small{display:block;font-weight:400;font-size:13px;color:#5d6b66}.m{position:relative;margin:9px 14px;width:max-content;max-width:290px;background:#fff;border-radius:16px;padding:9px 14px}.m b{display:block;font-size:13px;color:#0a7d5c}.me{margin-left:auto;background:#c8f3cf}.n{display:none}.x .n{display:block;width:max-content;margin:-3px 14px 10px;background:#ff8a1f;color:#1a0d00;font-weight:700;border-radius:9px;padding:6px 12px;font-size:16px}.x .n.r{margin-left:auto}.x .h{outline:4px solid #ff8a1f}.s .n{display:block;visibility:hidden;margin:-3px 14px 10px;padding:6px 12px;font-size:16px}
-.d{background:#0d1518;color:#fff;padding:64px 24px;height:806px}.d h1{font-size:40px;line-height:1.02;letter-spacing:-.03em;margin:0 0 26px}.k{font-size:170px;line-height:1;font-weight:700;letter-spacing:-.06em;color:#ff8a1f}.r2{margin:26px 0;font-size:24px;font-weight:700}.r2 i{display:block;height:44px;border-radius:10px;background:#3fcf8e;margin-top:8px}.b{display:flex;gap:7px;align-items:end;height:420px;margin-top:30px}.b i{flex:1;background:#33474a;border-radius:5px}.b i.l{background:#ff8a1f}.c{background:#1b282c;border-radius:20px;padding:18px;margin-top:14px;font-size:19px}</style><body><script>
-const C=`<header>Weekend trip<small>Asha, Ben, Chitra</small></header>`+[['Asha','Shall we plan a trip for the long weekend?'],['Ben','Yes! I vote Goa'],['Chitra','Goa is too crowded, what about Manali?',0,1,'Chitra changes the plan'],['','Manali sounds lovely',1],['Ben','Fine. I’ll book the bus',0,1,'Ben does the work'],['Chitra','Bad news, I failed my driving test again',0,1,'The mood drops here'],['','Oh no! You’ll pass next time',1,1,'Reply in 1 minute','r'],['Ben','Third time lucky!']].map(m=>`<div class="m ${m[2]?'me':''} ${m[3]?'h':''}">${m[0]?`<b>${m[0]}</b>`:''}${m[1]}</div>`+(m[4]?`<div class="n ${m[5]||''}">${m[4]}</div>`:'')).join('');
-const V=[3,4,8,7,6,8,6,9,14,20,17,8];const P={chat:`<div class="s">${C}</div>`,clue:`<div class="x">${C}</div>`,who:`<div class="d"><h1>Who keeps it going</h1>${[['Asha',37],['Ben',32],['Chitra',31]].map((a,i)=>`<div class="r2">${a[0]} ${a[1]}%<i style="width:${a[1]*2.6}%;${i?'':'background:#ff8a1f'}"></i></div>`).join('')}<div class="c">Asha starts half of all conversations.</div></div>`,when:`<div class="d"><h1>When you really talk</h1><div class="b">${V.map((v,i)=>`<i class="${i>7&&i<11?'l':''}" style="height:${v*5}%"></i>`).join('')}</div><div class="c">Mostly 7 to 10 pm.</div></div>`,mood:`<div class="d"><h1>How the mood moved</h1><svg viewBox="0 0 340 330" width="340"><path d="M5 120C50 60 90 60 120 110S160 300 190 280 240 60 335 30" fill="none" stroke="#3fcf8e" stroke-width="14" stroke-linecap="round"/><circle cx="183" cy="281" r="20" fill="#ff8a1f"/></svg><div class="c">One dip, on 5 March. Then the trip lifted everyone.</div></div>`,report:`<div class="d"><h1>Here’s what really happened</h1><div class="k">69</div><div style="font-size:22px;margin-bottom:10px">Conversation score</div><div class="c">Quick replies and very even.</div><div class="c">Ben gets things done. Asha brings people together.</div><div class="c" style="background:#ff8a1f;color:#1a0d00;font-weight:700">Read the full story</div></div>`};const inbox=[['Family','Did everyone eat?','12'],['Weekend trip','Ben: Bus booked','3'],['Office','See you at 9','28'],['College friends','haha wait','99+'],['Mum','Call me when free','2'],['Cricket Sunday','Who is in?','41'],['Flat 4B','Rent is due','5']];
-P.inbox=`<div class="d" style="background:#0b1a18"><h1>Chats</h1>${inbox.map((a,i)=>`<div style="display:flex;gap:14px;align-items:center;margin:0 0 20px"><i style="width:56px;height:56px;border-radius:50%;background:${['#3fcf8e','#ff8a1f','#5fa8d3','#e9e4da'][i%4]}"></i><div style="flex:1;font-size:20px;font-weight:700">${a[0]}<br><span style="font-size:16px;font-weight:400;color:#9fb5b0">${a[1]}</span></div><b style="background:#3fcf8e;color:#04150e;border-radius:20px;padding:3px 11px">${a[2]}</b></div>`).join('')}</div>`;
-P.call=`<div style="height:806px;background:linear-gradient(#0f4a45,#06201f);color:#fff;text-align:center;padding-top:150px"><i style="display:block;width:170px;height:170px;border-radius:50%;background:#ff8a1f;margin:0 auto 34px;box-shadow:0 0 0 24px #ffffff14,0 0 0 52px #ffffff0a"></i><div style="font-size:42px;font-weight:700">Ben</div><div style="font-size:21px;color:#b9d3ce">Missed call, 2:14 am</div><div style="display:flex;justify-content:center;gap:90px;margin-top:150px"><i style="width:82px;height:82px;border-radius:50%;background:#e5484d"></i><i style="width:82px;height:82px;border-radius:50%;background:#3fcf8e"></i></div></div>`;
-P.voice=`<div style="height:806px;background:#0d2420;padding:70px 18px">${[1,0,1,1,0,1].map((l,k)=>`<div style="display:flex;gap:4px;align-items:center;height:84px;width:290px;margin:0 0 20px ${l?0:64}px;background:${l?'#1d3b36':'#1f7a58'};border-radius:20px;padding:0 18px"><i style="border:13px solid transparent;border-left:20px solid #fff;margin-right:2px"></i>${Array.from({length:26},(_,i)=>`<i style="width:4px;border-radius:3px;background:#dff;height:${12+Math.abs(Math.sin(i*1.7+k*2)*Math.cos(i*.6))*46}px"></i>`).join('')}</div>`).join('')}</div>`;
-P.typing=`<div style="height:806px;background:#e9e4da"><header>Chitra<small>typing</small></header><div style="margin:470px 18px;background:#fff;border-radius:30px;width:190px;height:96px;display:flex;gap:16px;align-items:center;justify-content:center">${[1,.6,.3].map(o=>`<i style="width:26px;height:26px;border-radius:50%;background:#0a7d5c;opacity:${o}"></i>`).join('')}</div></div>`;
-const who=(n,v,c,t)=>`<div style="height:806px;background:linear-gradient(#0c1f20,#05090b);color:#fff;text-align:center;padding-top:96px"><div style="width:210px;height:210px;border-radius:50%;background:${c};margin:auto;font-size:130px;line-height:205px;font-weight:700;color:#08110f">${n[0]}</div><div style="font-size:58px;font-weight:700;letter-spacing:-.03em;margin-top:26px">${n}</div><div style="font-size:132px;line-height:1;font-weight:700;letter-spacing:-.05em;color:${c};margin-top:26px">${v}%</div><div style="font-size:24px;color:#b9d3ce">of the messages</div><div style="font-size:30px;line-height:1.15;font-weight:700;margin:34px 34px 0">${t}</div></div>`;P.pa=who('Asha',37,'#ff8a1f','Starts half of all conversations');P.pb=who('Ben',32,'#3fcf8e','Gets things done');P.pc=who('Chitra',31,'#7cc4ff','Changes the plan');
-const card=(n,m,t,time)=>`<div style="background:#fff;border-radius:34px;padding:30px 34px;width:640px;position:absolute;left:20px;top:20px;box-shadow:0 0 0 6px #ff8a1f"><b style="color:#0a7d5c;font-size:28px">${n}</b><div style="font-size:42px;line-height:1.15;font-weight:600;margin:6px 0 24px">${m}</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="background:#ff8a1f;color:#1a0d00;border-radius:14px;font-weight:700;font-size:30px;padding:9px 18px">${t}</span><span style="font-size:24px;color:#5d6b66">${time}</span></div></div>`;
-P.k1=card('Chitra','Goa is too crowded, what about Manali?','Changes the plan','1 March');P.k2=card('Ben','Fine. I’ll book the bus','Does the work','1 March');P.k3=card('Chitra','I failed my driving test again','The mood drops','5 March');
-if(/^#k/.test(location.hash))document.body.style.cssText='background:transparent;width:680px;height:330px';document.body.innerHTML=P[location.hash.slice(1)]</script>
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Source of the pictures on the phones. tools/render-screens.mjs opens it once per picture, as screens.html#name -->
+<link
+  href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Reenie+Beanie&display=block"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --ink: #e65f00; /* writing that only shows in the torch light */
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    width: 390px;
+    height: 806px;
+    overflow: hidden;
+    position: relative;
+    font: 500 17px/1.32 'Instrument Sans';
+    color: #fff;
+  }
+  .chat {
+    height: 806px;
+    background: #e9e4da;
+    color: #13201c;
+    position: relative;
+  }
+  header {
+    background: #fff;
+    padding: 50px 18px 12px;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  header small {
+    display: block;
+    font-weight: 400;
+    font-size: 13px;
+    color: #5d6b66;
+  }
+  .m {
+    position: relative;
+    margin: 9px 14px;
+    width: max-content;
+    max-width: 290px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 9px 14px;
+  }
+  .m b {
+    display: block;
+    font-size: 13px;
+    color: #0a7d5c;
+  }
+  .me {
+    margin-left: auto;
+    background: #c8f3cf;
+  }
+  .n {
+    height: 31px;
+    margin: -3px 14px 10px;
+    padding-left: 6px;
+    font: 400 38px/31px 'Reenie Beanie';
+    -webkit-text-stroke: 0.7px;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  .n.r {
+    text-align: right;
+  }
+  .extra {
+    display: none;
+  }
+  /* the same chat in the torch light */
+  .lit .h {
+    outline: 4px solid #ff8a1f;
+  }
+  .lit .n {
+    visibility: visible;
+    color: var(--ink);
+  }
+  .lit .extra {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 390px;
+    height: 806px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: round;
+  }
+  .d {
+    background: #0d1518;
+    padding: 64px 24px;
+    height: 806px;
+    position: relative;
+  }
+  .d h1 {
+    font-size: 40px;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin: 0 0 26px;
+  }
+  .c {
+    background: #1b282c;
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 14px;
+    font-size: 19px;
+  }
+  .r2 {
+    margin: 26px 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .r2 i {
+    display: block;
+    height: 44px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: 0 0 20px;
+  }
+  .row i {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+  }
+  .row div {
+    flex: 1;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .row span {
+    font-size: 16px;
+    font-weight: 400;
+    color: #9fb5b0;
+  }
+  .row b {
+    background: #3fcf8e;
+    color: #04150e;
+    border-radius: 20px;
+    padding: 3px 11px;
+  }
+</style>
+<body>
+  <script>
+    // a fingerprint: broken ridges bending around a centre
+    const print = (x, y, k, turn) => {
+      let s = '';
+      for (let i = 1; i < 11; i++) {
+        const r = i * 5.2;
+        s += `<ellipse rx="${r * 0.72}" ry="${r}" cy="${i * 1.6}" stroke-dasharray="${26 + ((i * 37) % 50)} ${4 + ((i * 13) % 9)}" stroke-dashoffset="${i * 31}"/>`;
+      }
+      return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})" stroke-width="2.3">${s}</g>`;
+    };
+    const lines = [
+      ['Vasu', 'Shall we plan a trip for the long weekend?'],
+      ['HR', 'Yes! I vote Goa'],
+      ['Ayush', 'Goa is too crowded, what about Manali?', 0, 1, 'Ayush changes the plan'],
+      ['', 'Manali sounds lovely', 1],
+      ['HR', 'Fine. I’ll book the bus', 0, 1, 'HR does all the work'],
+      ['Ayush', 'Bad news, I failed my driving test again', 0, 1, 'the mood drops here'],
+      ['', 'Oh no! You’ll pass next time', 1, 1, 'a reply in 1 minute', 'r'],
+      ['HR', 'Third time lucky!'],
+    ];
+    const chat = (uv) =>
+      `<div class="chat ${uv}"><header>Weekend trip<small>Vasu, HR, Ayush</small></header>` +
+      lines
+        .map(
+          ([who, text, me, hit, note, side]) =>
+            `<div class="m ${me ? 'me' : ''} ${hit ? 'h' : ''}">${who ? `<b>${who}</b>` : ''}${text}</div>` +
+            (note ? `<div class="n ${side ?? ''}">${note}</div>` : ''),
+        )
+        .join('') +
+      `<svg class="extra">${print(318, 452, 1, 18)}${print(64, 742, 0.8, -24)}${print(330, 160, 0.7, 30)}
+        <path stroke-width="3" d="M262 334c14-6 30-4 38 6m-10-2l10 3 2-11"/></svg></div>`;
+    const people = [
+      ['Vasu', 37, '#ff8a1f', 'Starts half of all conversations'],
+      ['HR', 33, '#3fcf8e', 'Gets things done'],
+      ['Ayush', 30, '#7cc4ff', 'Changes the plan'],
+    ];
+    const inbox = [
+      ['Tycoons', 'Delete this after reading', '12'],
+      ['Weekend trip', 'HR: Bus booked', '3'],
+      ['Office', 'See you at 9', '28'],
+      ['College friends', 'haha wait', '99+'],
+      ['Mum', 'Call me when free', '2'],
+      ['Cricket Sunday', 'Who is in?', '41'],
+      ['Flat 4B', 'Rent is due', '5'],
+    ];
+    const person = ([n, v, c, t]) =>
+      `<div style="height:806px;background:linear-gradient(#0c1f20,#05090b);text-align:center;padding-top:96px"><div style="width:210px;height:210px;border-radius:50%;background:${c};margin:auto;font-size:130px;line-height:205px;font-weight:700;color:#08110f">${n[0]}</div><div style="font-size:58px;font-weight:700;letter-spacing:-.03em;margin-top:26px">${n}</div><div style="font-size:132px;line-height:1;font-weight:700;letter-spacing:-.05em;color:${c};margin-top:26px">${v}%</div><div style="font-size:24px;color:#b9d3ce">of the messages</div><div style="font-size:30px;line-height:1.15;font-weight:700;margin:34px 34px 0">${t}</div></div>`;
+    const card = (n, m, t, time, c = '#ff8a1f', on = '#1a0d00') =>
+      `<div style="background:#fff;border-radius:34px;padding:30px 34px;width:640px;position:absolute;left:20px;top:20px;box-shadow:0 0 0 5px ${c}"><b style="color:#0a7d5c;font-size:28px">${n}</b><div style="font-size:42px;line-height:1.15;font-weight:600;margin:6px 0 24px;color:#13201c">${m}</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="background:${c};color:${on};border-radius:14px;font-weight:700;font-size:30px;padding:9px 18px">${t}</span><span style="font-size:24px;color:#5d6b66">${time}</span></div></div>`;
+    const P = {
+      chat: chat(''),
+      clue: chat('lit'),
+      who: `<div class="d"><h1>Who keeps it going</h1>${people.map(([n, v, c]) => `<div class="r2">${n} ${v}%<i style="width:${v * 2.6}%;background:${c}"></i></div>`).join('')}<div class="c">Vasu starts half of all conversations.</div></div>`,
+      // the score is left empty: scene.js counts it up
+      report: `<div class="d"><h1>Here’s what really happened</h1><div style="position:absolute;left:24px;top:384px;font-size:22px">Conversation score</div><div style="height:246px"></div><div class="c">Quick replies and very even.</div><div class="c">HR gets things done. Vasu brings people together.</div><div class="c" style="background:#ff8a1f;color:#1a0d00;font-weight:700">Read the full story</div></div>`,
+      inbox: `<div class="d"><h1>Chats</h1>${inbox.map(([n, m, c], i) => `<div class="row"><i style="background:${['#ff8a1f', '#3fcf8e', '#5fa8d3', '#e9e4da'][i % 4]}"></i><div>${n}<br /><span>${m}</span></div><b>${c}</b></div>`).join('')}</div>`,
+      call: `<div style="height:806px;background:linear-gradient(#0f4a45,#06201f);text-align:center;padding-top:150px"><i style="display:block;width:170px;height:170px;border-radius:50%;background:#ff8a1f;margin:0 auto 34px;box-shadow:0 0 0 24px #ffffff14,0 0 0 52px #ffffff0a"></i><div style="font-size:42px;font-weight:700">HR</div><div style="font-size:21px;color:#b9d3ce">Missed call, 2:14 am</div><div style="display:flex;justify-content:center;gap:90px;margin-top:150px"><i style="width:82px;height:82px;border-radius:50%;background:#e5484d"></i><i style="width:82px;height:82px;border-radius:50%;background:#3fcf8e"></i></div></div>`,
+      voice: `<div style="height:806px;background:#0d2420;padding:70px 18px">${[1, 0, 1, 1, 0, 1].map((l, k) => `<div style="display:flex;gap:4px;align-items:center;height:84px;width:290px;margin:0 0 20px ${l ? 0 : 64}px;background:${l ? '#1d3b36' : '#1f7a58'};border-radius:20px;padding:0 18px"><i style="border:13px solid transparent;border-left:20px solid #fff;margin-right:2px"></i>${Array.from({ length: 26 }, (_, i) => `<i style="width:4px;border-radius:3px;background:#ddffff;height:${12 + Math.abs(Math.sin(i * 1.7 + k * 2) * Math.cos(i * 0.6)) * 46}px"></i>`).join('')}</div>`).join('')}</div>`,
+      typing: `<div class="chat"><header>Ayush<small>typing</small></header><div style="margin:470px 18px;background:#fff;border-radius:30px;width:190px;height:96px;display:flex;gap:16px;align-items:center;justify-content:center">${[1, 0.6, 0.3].map((o) => `<i style="width:26px;height:26px;border-radius:50%;background:#0a7d5c;opacity:${o}"></i>`).join('')}</div></div>`,
+      // what flickers through on the other phones for a moment
+      secret: `<div class="chat lit" style="text-align:center;background:#0d1518;--ink:#ff8a1f"><svg class="extra">${print(195, 300, 3.1, 8)}</svg><div class="n" style="position:absolute;left:0;right:0;top:560px;font-size:92px;height:90px;line-height:90px">look again</div></div>`,
+      pa: person(people[0]),
+      pb: person(people[1]),
+      pc: person(people[2]),
+      k1: card('Ayush', 'Goa is too crowded, what about Manali?', 'Changes the plan', '1 March'),
+      k2: card('HR', 'Fine. I’ll book the bus', 'Does the work', '1 March'),
+      k3: card('Ayush', 'I failed my driving test again', 'The mood drops', '5 March'),
+    };
+    const name = location.hash.slice(1);
+    if (/^k/.test(name)) document.body.style.cssText = 'background:transparent;width:680px;height:330px';
+    document.body.innerHTML = P[name];
+    window.names = Object.keys(P);
+  </script>
+</body>

@@ -3,6 +3,7 @@
 //   k  progress inside scene 2, 0 to 1
 //   wk the walk at the start, 0 to 1
 //   tm seconds, for rain and small movements
+//   score how far the report's number has counted up, 0 to 1
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -12,7 +13,10 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import fontUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { makeRain } from './rain.js';
 import { loadDetective, makeDetective } from './detective.js';
+
+const SCORE = 93;
 
 export async function createScene(canvas, { small = false, onStarted = () => {} } = {}) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -37,15 +41,29 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
     T = {};
   const partsReady = loadDetective('/detective.bin');
   await Promise.all(
-    ['chat', 'clue', 'who', 'report', 'inbox', 'call', 'voice', 'typing', 'k1', 'k2', 'k3', 'pa', 'pb', 'pc'].map(
-      async (n) => {
-        const t = (T[n] = new THREE.Texture(await tl.loadAsync(`/screens/${n}.webp`)));
-        t.flipY = false; // already turned while decoding
-        t.needsUpdate = true;
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = small ? 4 : 16;
-      },
-    ),
+    [
+      'chat',
+      'clue',
+      'who',
+      'report',
+      'secret',
+      'inbox',
+      'call',
+      'voice',
+      'typing',
+      'k1',
+      'k2',
+      'k3',
+      'pa',
+      'pb',
+      'pc',
+    ].map(async (n) => {
+      const t = (T[n] = new THREE.Texture(await tl.loadAsync(`/screens/${n}.webp`)));
+      t.flipY = false; // already turned while decoding
+      t.needsUpdate = true;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = small ? 4 : 16;
+    }),
   );
   const parts = await partsReady;
   const shp = (w, h, q) => {
@@ -81,6 +99,8 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
     scrG = flat(PW, PH, 0.4),
     islG = flat(0.72, 0.2, 0.1),
     glassG = flat(PW + 0.14, PH + 0.14, 0.46);
+  const clock = { value: 0 }; // shared by every phone
+  const metal = new THREE.MeshStandardMaterial({ color: '#9aa3a5', metalness: 1, roughness: 0.3, envMapIntensity: 5 });
   const phone = (a, b, c) => {
     const G = new THREE.Group(),
       u = {
@@ -92,13 +112,9 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
         m: { value: 0 },
         dim: { value: 1 },
       };
+    u.tm = clock;
     G.u = u;
-    G.add(
-      new THREE.Mesh(
-        bodyG,
-        new THREE.MeshStandardMaterial({ color: '#9aa3a5', metalness: 1, roughness: 0.3, envMapIntensity: 5 }),
-      ),
-    );
+    G.add(new THREE.Mesh(bodyG, metal));
     const gl = new THREE.Mesh(glassG, new THREE.MeshBasicMaterial({ color: '#020303' }));
     gl.position.z = -0.005;
     const s = new THREE.Mesh(
@@ -107,7 +123,20 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
         uniforms: u,
         vertexShader:
           'varying vec2 w;varying float z;void main(){w=uv;vec4 p=modelViewMatrix*vec4(position,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
-        fragmentShader: `varying vec2 w;varying float z;uniform sampler2D A,B,C;uniform vec2 hit;uniform float R,m,dim;void main(){vec3 a=texture2D(A,w).rgb,b=texture2D(B,w).rgb,c=texture2D(C,w).rgb;float d=length((w-hit)*vec2(1.,2.065));float k=R>0.?smoothstep(R,R*.86,d):0.;float hal=R>0.?exp(-pow(d/(R*1.7),2.))*.1:0.;vec3 o=a*(dim*mix(vec3(.55,.85,.95),vec3(1.),step(.75,dim))+hal*vec3(1.,.75,.4)*1.5);o=mix(o,b*vec3(1.08,1.,.86)*(1.02-.25*d/max(R,.01)),k);o=mix(o,c,m);float fg=1.-exp(-pow(z*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=vec4(o,1.);}`,
+        fragmentShader: `varying vec2 w;varying float z;uniform sampler2D A,B,C;uniform vec2 hit;uniform float R,m,dim,tm;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+// rain on the glass: xy how the drop bends the picture, z how much drop there is
+vec3 drop(vec2 g,float keep,float size){vec2 i=floor(g),c=vec2(.3)+.4*vec2(h2(i),h2(i+7.));float r=size*(.45+.55*h2(i+3.));vec2 d=fract(g)-c;float k=smoothstep(r,r*.55,length(d))*step(keep,h2(i+11.));return vec3(d/r*k,k);}
+vec3 glass(vec2 p){vec3 n=drop(p*vec2(24.,50.),.86,.22);
+float col=floor(p.x*13.),sp=.05+.09*h2(vec2(col,1.)),f=p.y*2.3+tm*sp+h2(vec2(col,5.))*9.;vec2 g=vec2(p.x*13.,f);float x=fract(g.x)-.5-.16*sin(p.y*31.+col*3.),on=step(.80,h2(vec2(col,floor(f))));
+float y=fract(f);vec2 d=vec2(x*1.,(y-.3)*2.9);float k=smoothstep(.2,.1,length(d))*on;n+=vec3(d/.2*k,k);
+float trail=smoothstep(.07,.0,abs(x))*step(.3,y)*smoothstep(1.,.3,y)*on;n+=vec3(x/.07*trail*.5,0.,trail*.25);return n;}
+void main(){vec3 n=glass(w);vec2 q=clamp(w-n.xy*vec2(.009,.0044),0.,1.);vec3 a=texture2D(A,q).rgb,b=texture2D(B,q).rgb,c=texture2D(C,q).rgb;
+float d=length((w-hit)*vec2(1.,2.065));float k=R>0.?smoothstep(R,R*.86,d):0.;float hal=R>0.?exp(-pow(d/(R*1.7),2.))*.1:0.;
+vec3 o=a*(dim*mix(vec3(.55,.85,.95),vec3(1.),step(.75,dim))+hal*vec3(1.,.75,.4)*1.5);
+o=mix(o,b*vec3(1.08,1.,.86)*(1.02-.25*d/max(R,.01)),k);o=mix(o,c*.86,m);
+o+=n.z*pow(max(dot(n.xy,vec2(-.45,.75)),0.),3.)*(vec3(.14,.22,.23)+k*vec3(.5,.4,.25));
+float fg=1.-exp(-pow(z*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=vec4(o,1.);}`,
       }),
     );
     s.position.z = 0.002;
@@ -131,6 +160,44 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
   };
   const A = world();
   S.add(A);
+  // the score on the report counts up, so it is drawn on its own small sheet over the screen
+  const scoreC =
+    typeof OffscreenCanvas === 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1026, 690);
+  scoreC.width = 1026;
+  scoreC.height = 690;
+  const scoreT = new THREE.CanvasTexture(scoreC),
+    scoreM = new THREE.Mesh(
+      new THREE.PlaneGeometry((342 / 390) * PW, (230 / 806) * PH),
+      new THREE.MeshBasicMaterial({ map: scoreT, transparent: true, depthWrite: false, fog: false }),
+    );
+  scoreT.colorSpace = THREE.SRGBColorSpace;
+  scoreT.anisotropy = 16;
+  scoreM.position.set(0, (0.5 - 263 / 806) * PH, 0.004);
+  A.ph[0].add(scoreM);
+  let scoreNow = -1;
+  const showScore = (part) => {
+    const n = Math.round(SCORE * (1 - (1 - part) ** 3));
+    if (n === scoreNow) return;
+    scoreNow = n;
+    const g = scoreC.getContext('2d');
+    g.clearRect(0, 0, 1026, 690);
+    g.font = '700 560px "ShadowTrace 3D"';
+    g.letterSpacing = '-34px';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#ff8a1f';
+    g.fillText(n, 0, 480);
+    g.fillStyle = '#22343a';
+    g.beginPath();
+    g.roundRect(0, 590, 1026, 42, 21);
+    g.fill();
+    if (n) {
+      g.fillStyle = '#ff8a1f';
+      g.beginPath();
+      g.roundRect(0, 590, Math.max((1026 * n) / 100, 42), 42, 21);
+      g.fill();
+    }
+    scoreT.needsUpdate = true;
+  };
   // street of giant phones
   const ST = [
     [-5.4, -5, 1.05, 0.62, 'inbox'],
@@ -148,11 +215,12 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
     [-14, -14, 2.3, 0.8, 'who'],
     [15, -15, 2.4, -0.8, 'chat'],
   ].map(([x, z, k, ry, t], i) => {
-    const q = phone(t);
+    const q = phone(t, null, 'secret');
     q.scale.setScalar(k);
     q.position.set(x, (PH / 2 + 0.12) * k - 0.5 * k * (i % 3) * 0.12, z);
     q.rotation.set(0, ry, ((i % 4) - 1.5) * 0.012);
     q.base = t == 'chat' || t == 'typing' ? 0.16 : 0.62;
+    q.flick = i % 4 === 2;
     S.add(q);
     return q;
   });
@@ -172,7 +240,7 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
     [-16, 5, 2.4, 1.7, 'inbox'],
     [13, 16, 2.4, -2.4, 'typing'],
   ].map(([x, z, k, ry, t], i) => {
-    const q = phone(t);
+    const q = phone(t, null, 'secret');
     q.scale.setScalar(k);
     q.position.set(x, (PH / 2 + 0.12) * k - 0.5 * k * (i % 3) * 0.12, z);
     q.rotation.set(0, ry, ((i % 4) - 1.5) * 0.012);
@@ -236,12 +304,19 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
         `uniform sampler2D tDiffuse;uniform float tm,lp;varying vec4 u;varying vec3 w;
 float fb(vec2 p){return n3(vec3(p,1.))*.55+n3(vec3(p*2.3,4.))*.3+n3(vec3(p*5.1,9.))*.15;}
 vec2 rip(vec2 p){vec2 c=floor(p),o=vec2(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 q=c+vec2(i,j);float h=h3(vec3(q,2.)),t=fract(tm*(.8+h*.5)+h*7.);vec2 ce=q+vec2(h3(vec3(q,5.)),h3(vec3(q,8.)));vec2 d=p-ce;float l=length(d);o+=d/max(l,.01)*sin((l-t*.55)*42.)*smoothstep(.09,0.,abs(l-t*.55))*(1.-t);}return o;}
-void main(){float D=length(w-cameraPosition);float pd=smoothstep(.46,.56,fb(w.xz*.42+3.));float gr=n3(vec3(w.xz*42.,1.));vec2 st=u.xy/u.w;vec2 off=(vec2(n3(vec3(w.xz*9.,2.)),n3(vec3(w.xz*9.,6.)))-.5)*mix(.035,.004,pd)+rip(w.xz*2.4)*.012*pd*exp(-D*.07);float bl=mix(.05,.006,pd);vec3 c=vec3(0.);float W=0.;for(int i=-5;i<=5;i++){float k=float(i)/5.;float q=exp(-k*k*2.5);c+=min(texture2D(tDiffuse,st+off+vec2(gr-.5,0.)*bl*.35+vec2(0.,k*bl)).rgb,vec3(.95))*q;W+=q;}c/=W;
+void main(){float D=length(w-cameraPosition);float pd=smoothstep(.46,.56,fb(w.xz*.42+3.));float gr=n3(vec3(w.xz*42.,1.));vec2 st=u.xy/u.w;vec2 off=(vec2(n3(vec3(w.xz*9.,2.)),n3(vec3(w.xz*9.,6.)))-.5)*mix(.035,.004,pd)+rip(w.xz*2.4)*.012*pd*exp(-D*.07);float bl=mix(.05,.006,pd);vec3 c=vec3(0.);float W=0.;for(int i=-3;i<=3;i++){float k=(float(i)+(gr-.5)*.8)/3.;float q=exp(-k*k*2.5);c+=min(texture2D(tDiffuse,st+off+vec2(gr-.5,0.)*bl*.35+vec2(0.,k*bl)).rgb,vec3(.95))*q;W+=q;}c/=W;
 vec3 V=normalize(cameraPosition-w);float fr=.25+.75*pow(clamp(1.-V.y,0.,1.),3.);vec2 rel=w.xz-vec2(1.9,.9);float pool=exp(-dot(rel*vec2(.8,.55),rel*vec2(.8,.55))*.16);
 vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*fr*mix(.42,.95,pd);float fg=1.-exp(-pow(D*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=vec4(o,1.);}`,
     },
   });
   fl.rotation.x = -Math.PI / 2;
+  // the phones' metal edges catch the studio lights, which showed up on the wet street as a pale block
+  const reflect = fl.onBeforeRender;
+  fl.onBeforeRender = (...args) => {
+    metal.visible = false;
+    reflect.apply(fl, args);
+    metal.visible = true;
+  };
   S.add(fl);
   // noir shadow, projected on the ground
   const shM = new THREE.MeshBasicMaterial({
@@ -294,36 +369,40 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
   });
   const PM = (e) => [L(-3.1, 0.35, e), L(6.3, 2.05, e)];
   const LP = v(2.3, 4.3, -0.5);
-  // rain
-  const RN = small ? 1500 : 3600,
-    rp = new Float32Array(RN * 6),
-    re = new Float32Array(RN * 2);
-  for (let i = 0; i < RN; i++) {
-    const x = (Math.random() - 0.5) * 26,
-      y = Math.random() * 11,
-      z = Math.random() * 26 - 13;
-    rp.set([x, y, z, x, y, z], i * 6);
-    re[i * 2] = 0;
-    re[i * 2 + 1] = 1;
+  const rain = makeRain(small);
+  S.add(rain.falling, rain.landing);
+  // Footprints that only glow near the detective's light: someone walked to this chat before the detective.
+  const trail = new THREE.Group();
+  {
+    const g = new THREE.PlaneGeometry(0.2, 0.42).rotateX(-Math.PI / 2),
+      m = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
+        uniforms: { man: { value: v() }, on: { value: 1 } },
+        vertexShader:
+          'varying vec2 u;varying vec3 w;void main(){u=uv*2.-1.;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+        fragmentShader:
+          nz +
+          'varying vec2 u;varying vec3 w;uniform vec3 man;uniform float on;void main(){float a=length((u-vec2(.06*u.y,.36))*vec2(1.25,1.75))-.92,b=length((u-vec2(0.,-.70))*vec2(1.55,3.5))-.9;float s=smoothstep(.10,-.06,min(a,b));float tread=.45+.55*smoothstep(.25,.6,abs(sin(u.y*19.+u.x*u.x*3.)));float worn=smoothstep(.25,.62,n3(vec3(w.xz*17.,3.)));float d=length(w.xz-man.xz);gl_FragColor=vec4(vec3(1.,.42,.07)*s*tread*worn*on*(.10+1.15*exp(-d*d*.11)),1.);}',
+      });
+    const route = [];
+    for (let i = 0; i < 9; i++) route.push(v(-2.55 + i * 0.47, 0.034, 4.75 - i * 0.58));
+    for (let i = 0; i < 9; i++) {
+      const f = new THREE.Mesh(g, m),
+        [a, b] = i < 8 ? [route[i], route[i + 1]] : [route[7], route[8]],
+        way = b.clone().sub(a).normalize(),
+        s = i % 2 ? 1 : -1;
+      f.position.copy(route[i]).add(v(-way.z * 0.13 * s, 0, way.x * 0.13 * s));
+      f.rotation.y = Math.atan2(-way.x, -way.z) - 0.12 * s;
+      trail.add(f);
+    }
+    trail.glow = m.uniforms;
+    S.add(trail);
   }
-  const rg = new THREE.BufferGeometry();
-  rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
-  rg.setAttribute('e', new THREE.BufferAttribute(re, 1));
-  const rain = new THREE.LineSegments(
-    rg,
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { tm: { value: 0 }, a: { value: v() }, b: { value: v() }, o: { value: 1 } },
-      vertexShader:
-        'attribute float e;uniform float tm;varying vec3 w;varying float E,z;void main(){vec3 p=position;p.y=mod(p.y-tm*9.,11.);p.y+=e*.34;p.x+=e*.03;w=p;E=e;vec4 q=viewMatrix*vec4(p,1.);z=-q.z;gl_Position=projectionMatrix*q;}',
-      fragmentShader:
-        'uniform vec3 a,b;uniform float o;varying vec3 w;varying float E,z;void main(){vec3 ab=b-a;float t=clamp(dot(w-a,ab)/dot(ab,ab),0.,1.);float d=length(w-a-ab*t);float k=smoothstep(.12+.95*t,0.,d)*o;gl_FragColor=vec4((vec3(.1,.2,.21)*.55+vec3(1.,.7,.4)*k*1.5)*smoothstep(1.2,3.,z)*(1.-E*.6),1.);}',
-    }),
-  );
-  rain.frustumCulled = false;
-  S.add(rain);
   // drifting fog banks
   const fogs = [-3.2, -7.5, -14, 4.4].map((z, i) => {
     const m = new THREE.Mesh(
@@ -337,7 +416,7 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
           'varying vec2 u;varying vec3 w;void main(){u=uv;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:
           nz +
-          'uniform float tm,k,s;varying vec2 u;varying vec3 w;void main(){vec3 p=vec3(w.x*.28+s+tm*.12,w.y*.5,tm*.07+s);float f=n3(p)*.6+n3(p*2.4)*.28+n3(p*5.)*.12;f=smoothstep(.32,.85,f)*pow(max(1.-u.y,0.),1.6)*smoothstep(0.,.12,u.y)*smoothstep(0.,.2,u.x)*smoothstep(1.,.8,u.x);gl_FragColor=vec4(vec3(.32,.85,.88)*f*k,1.);}',
+          'uniform float tm,k,s;varying vec2 u;varying vec3 w;void main(){vec3 p=vec3(w.x*.28+s+tm*.12,w.y*.5,tm*.07+s);float f=n3(p)*.6+n3(p*2.4)*.28+n3(p*5.)*.12;f=smoothstep(.32,.85,f)*pow(max(1.-u.y,0.),1.6)*smoothstep(0.,.12,u.y)*smoothstep(0.,.2,u.x)*smoothstep(1.,.8,u.x);gl_FragColor=vec4(vec3(.32,.85,.88)*f*k*(.7+.6*n3(vec3(w.x*7.,w.y*.8+tm*5.,s))),1.);}',
       }),
     );
     m.position.set(0, 4.2, z);
@@ -406,10 +485,16 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
   co.addPass(bloom);
   co.addPass(new OutputPass());
   const gp = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, tm: { value: 0 } },
+    uniforms: {
+      tDiffuse: { value: null },
+      tm: { value: 0 },
+      dot1: { value: new THREE.Vector2() },
+      crisp: { value: 0.3 },
+    },
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:
-      'uniform sampler2D tDiffuse;uniform float tm;varying vec2 u;void main(){vec2 d=u-.5;float q=dot(d,d);vec3 c=vec3(texture2D(tDiffuse,u+d*q*.006).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-d*q*.006).b);c=mix(c,c*c*(3.-2.*c),.35);c*=1.-q*.75;c+=(fract(sin(dot(gl_FragCoord.xy+tm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;gl_FragColor=vec4(c,1.);}',
+      // sharpen against the four neighbours, never beyond them, so edges stay clean
+      'uniform sampler2D tDiffuse;uniform float tm,crisp;uniform vec2 dot1;varying vec2 u;void main(){vec2 d=u-.5;float q=dot(d,d);vec3 c=vec3(texture2D(tDiffuse,u+d*q*.003).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-d*q*.003).b);vec3 n=texture2D(tDiffuse,u+vec2(0.,dot1.y)).rgb,s=texture2D(tDiffuse,u-vec2(0.,dot1.y)).rgb,e=texture2D(tDiffuse,u+vec2(dot1.x,0.)).rgb,w=texture2D(tDiffuse,u-vec2(dot1.x,0.)).rgb;c=clamp(c+(c*4.-n-s-e-w)*crisp,min(c,min(min(n,s),min(e,w))),max(c,max(max(n,s),max(e,w))));c=mix(c,c*c*(3.-2.*c),.35);c*=1.-q*.75;c+=(fract(sin(dot(gl_FragCoord.xy+tm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;gl_FragColor=vec4(c,1.);}',
   });
   co.addPass(gp);
   // this may run in a worker, which doesn't share the page's fonts
@@ -759,7 +844,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
       cam.aspect = a;
       // The opening is always cut from the middle of one wide picture, so it lines up with the opening film.
       cam.fov = L(36, a < W0 ? (Math.atan((Math.tan(Math.PI / 10) * W0) / a) * 360) / Math.PI : 36, ss(p * 1.5));
-      // slide the picture so the detective and Ben's phone keep clear of the text
+      // slide the picture so the detective and HR's phone keep clear of the text
       const slide =
         (p < 1 ? -0.15 * (1 - ss(wk * 1.1)) : 0) +
         (p === 2 ? 0.13 * ss((k - 0.86) * 20) * (1 - ss((k - 0.94) * 20)) : 0);
@@ -781,7 +866,8 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
     cam.setViewOffset(full, vh, mn(mx(f * full - vw / 2, 0), full - vw), vh * 0.13, vw, vh);
   };
   let ds = {};
-  const draw = (p, tm, wk = 1, k = p > 2 ? 1 : 0, mouse = { x: 0, y: 0 }) => {
+  const draw = (p, tm, wk = 1, k = p > 2 ? 1 : 0, mouse = { x: 0, y: 0 }, score = 1) => {
+    showScore(score);
     frame(p, k, wk);
     K[2] = path(k);
     const inn = ss((p - 1.72) * 3.6),
@@ -837,6 +923,8 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
       P.u.R.value = 0.34 * onP + 0.0001;
       P.u.dim.value = 0.05 + 0.05 * sp;
       P.u.m.value = solved;
+      scoreM.visible = solved > 0.01;
+      scoreM.material.opacity = solved;
       [q1, q2, q3].forEach((q, i) => {
         const u = ss((k - [0.63, 0.74, 0.81][i]) * 9) * out,
           b = 1 + Math.sin(u * Math.PI) * 0.0;
@@ -914,16 +1002,27 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
     shG.matrixWorldNeedsUpdate = true;
     for (const m of fogs) m.material.uniforms.tm.value = tm;
     fl.material.uniforms.tm.value = tm;
-    rain.material.uniforms.tm.value = tm;
+    clock.value = tm;
+    rain.light.tm.value = tm;
     beam.material.uniforms.tm.value = tm;
     gp.uniforms.tm.value = tm % 7;
-    rain.material.uniforms.a.value.copy(tip);
-    rain.material.uniforms.b.value.copy(h);
-    rain.material.uniforms.o.value = on;
+    rain.light.a.value.copy(tip);
+    rain.light.b.value.copy(h);
+    rain.light.on.value = on;
+    rain.light.lamp.value.copy(lamp.position);
+    rain.light.lampOn.value = lamp.intensity / 20;
+    rain.ahead.copy(cam.getWorldDirection(v())).setY(0).normalize().multiplyScalar(6.5).add(cam.position);
+    trail.visible = p < 1.95;
+    trail.glow.man.value.copy(A.man.position);
+    trail.glow.on.value = 1 - ss((p - 1.3) * 2);
     ST.forEach((q, i) => {
       const bm = q.children[0].material;
       bm.envMapIntensity = 5 * (1 - 0.9 * sp);
       bm.color.set('#9aa3a5').multiplyScalar(1 - 0.85 * sp);
+      // now and then something hidden shows through one of the other phones, slowly enough not to flash
+      const turn = (tm + i * 2.3) / 7.2,
+        u = turn - Math.floor(turn);
+      q.u.m.value = q.flick ? 0.42 * ss(u * 9) * (1 - ss((u - 0.16) * 9)) * (1 - sp) : 0;
       q.u.dim.value =
         q.base *
         (1 - 0.75 * sp) *
@@ -1037,7 +1136,8 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
   };
   // Rain, splashes and floor marks are left out of the floor's reflection: too fine to see there.
   cam.layers.enable(1);
-  for (const o of [rain, det.splash, det.drips, shG, ...steps, ...burst]) o.traverse((x) => x.layers.set(1));
+  for (const o of [rain.falling, rain.landing, trail, det.splash, det.drips, shG, ...steps, ...burst])
+    o.traverse((x) => x.layers.set(1));
   // Prepare the graphics programs in the background, for the same kind of picture the effects draw into.
   const prepare = async (pause, walkOver) => {
     for (const t of Object.values(T)) {
@@ -1085,16 +1185,22 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
     }
     for (const [o, was, culled] of all) [o.visible, o.frustumCulled] = [was, culled];
   };
-  const resize = (w, h, ratio) => {
+  // full: pixels of the finished picture per CSS pixel. sharp: the part of them the 3D is drawn with.
+  const resize = (w, h, full, sharp = 1) => {
+    const ratio = full * sharp;
     vw = w;
     vh = h;
-    r.setPixelRatio(ratio);
+    r.setPixelRatio(full);
     r.setSize(w, h, false);
     co.setPixelRatio(ratio);
     co.setSize(w, h);
+    bloom.setSize((w * ratio) / 2, (h * ratio) / 2); // the glow is soft: half the detail looks the same
     const q = 0.5;
     fl.getRenderTarget().setSize(Math.round(w * ratio * q), Math.round(h * ratio * q));
     det.splash.material.uniforms.px.value = h * ratio * 2.4;
+    rain.light.px.value = h * ratio;
+    gp.uniforms.dot1.value.set(1 / (w * ratio), 1 / (h * ratio));
+    gp.uniforms.crisp.value = 0.16 + 0.3 * (1 - sharp);
   };
   return { draw, resize, prepare, finish, dispose: () => r.dispose() };
 }

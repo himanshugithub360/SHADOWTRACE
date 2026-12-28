@@ -1,7 +1,8 @@
 // Loads the 3D scene and paints it. Runs in a worker where the browser allows it, so the page never waits for it.
 import { createScene } from './scene.js';
 
-const SHARPNESS = [1, 0.8, 0.65, 0.5];
+const SHARPNESS = [1, 0.85, 0.72, 0.6, 0.5, 0.38];
+const UHD = 3840; // the finished picture goes up to 4K wide
 // two film frames of rest between pieces of work, so the opening film keeps moving
 let hurried = false;
 let rest;
@@ -13,13 +14,13 @@ export const hurry = () => {
 };
 const pause = () => new Promise((r) => setTimeout(r, hurried ? 0 : 34));
 
-export async function startPainter(canvas, { small, size, onStarted, onReady, onPaint }) {
+export async function startPainter(canvas, { small, best = false, size, onStarted, onReady, onPaint }) {
   const view = await createScene(canvas, { small, onStarted });
   let step = 0;
   let next = null;
   let last = 0;
   let times = [];
-  const fit = () => view.resize(size.w, size.h, Math.min(size.dpr, small ? 1.5 : 1.75) * SHARPNESS[step]);
+  const fit = () => view.resize(size.w, size.h, Math.min(size.dpr, small ? 2 : 3, UHD / size.w), SHARPNESS[step]);
 
   // draw every scene once now, so nothing stalls while scrolling later
   view.resize(size.w, size.h, 0.25);
@@ -33,24 +34,31 @@ export async function startPainter(canvas, { small, size, onStarted, onReady, on
     [2, 1, 0.9],
     [3, 1, 1],
   ]) {
-    // prettier-ignore
     view.draw(p, 1, wk, k);
     view.finish();
     await pause();
   }
   // choose the sharpness before anyone sees the picture, not while they watch
   fit();
-  view.draw(0, 1, 0.3, 0);
-  view.finish();
-  let cost = Infinity;
-  for (let i = 0; i < 4; i++) {
-    await pause();
-    const start = performance.now();
-    view.draw(0, 1 + i / 60, 0.3, 0);
-    view.finish();
-    cost = Math.min(cost, performance.now() - start);
+  let cost = 0;
+  // the start and the heaviest scenes: the slowest of them decides
+  for (const [p, wk, k] of [
+    [0, 0.3, 0],
+    [1, 1, 0],
+    [2, 1, 0.9],
+    [3, 1, 1],
+  ]) {
+    let quickest = Infinity;
+    for (let i = 0; i < 3; i++) {
+      await pause();
+      const start = performance.now();
+      view.draw(p, 1 + i / 60, wk, k);
+      view.finish();
+      if (i) quickest = Math.min(quickest, performance.now() - start);
+    }
+    cost = Math.max(cost, quickest);
   }
-  while (step < SHARPNESS.length - 1 && 6 + (cost - 6) * SHARPNESS[step] ** 2 > 19) step++;
+  while (!best && step < SHARPNESS.length - 1 && 6 + (cost - 6) * SHARPNESS[step] ** 2 > 19) step++;
   fit();
   onReady({ cost: Math.round(cost), step });
 
@@ -60,7 +68,7 @@ export async function startPainter(canvas, { small, size, onStarted, onReady, on
     if (times.length < 40) return;
     const typical = times.sort((a, b) => a - b)[20];
     times = [];
-    if (typical > 24 && step < SHARPNESS.length - 1) {
+    if (!best && typical > 24 && step < SHARPNESS.length - 1) {
       step++;
       fit();
     }

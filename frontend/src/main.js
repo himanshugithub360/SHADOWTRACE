@@ -104,6 +104,7 @@ const WALK = 5.2; // seconds, also in tools/record-opening.mjs
 let walk = 0;
 let last = 0;
 let seconds = 0;
+let score = 0; // the report's number counts up once it is on screen
 const paint = (dt) => {
   const p = sceneAt(s);
   const k = detailAt(s);
@@ -135,7 +136,9 @@ const paint = (dt) => {
   const ease = 1 - Math.exp(-dt / 160);
   pointer.x += (pointer.tx - pointer.x) * ease;
   pointer.y += (pointer.ty - pointer.y) * ease;
-  painter.draw(p, seconds * 0.9, walk, k, pointer);
+  if (p > 2.6) score = Math.min(score + dt / 2200, 1);
+  else if (p < 2.3) score = 0;
+  painter.draw(p, seconds * 0.9, walk, k, pointer, score);
 };
 
 const tick = (now) => {
@@ -162,7 +165,9 @@ const startFilm = () => {
   film.play().catch(() => hurry()); // not allowed: the 3D scene starts from the first step instead
 };
 if (!calm.matches && !navigator.connection?.saveData && goal() < 0.3) {
-  film.src = matchMedia('(max-aspect-ratio: 1/1)').matches ? '/opening-tall.mp4' : '/opening.mp4';
+  const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+  const pixels = size.w * devicePixelRatio;
+  film.src = tall ? '/opening-tall.mp4' : pixels > 2200 ? '/opening-4k.mp4' : '/opening.mp4';
   setTimeout(startFilm, 2500); // never wait longer than this for the graphics card
 }
 const onReady = (made) => {
@@ -207,7 +212,7 @@ if (canvas.transferControlToOffscreen && !here) {
 } else {
   import('./painter.js')
     .then((m) => (m.hurry(), m))
-    .then((m) => m.startPainter(canvas, { small, size, onStarted: startFilm, onReady: () => {}, onPaint }))
+    .then((m) => m.startPainter(canvas, { small, best: here, size, onStarted: startFilm, onReady: () => {}, onPaint }))
     .then(onReady)
     .catch(onError);
 }
@@ -222,6 +227,7 @@ if (import.meta.env.DEV) {
       inView = false;
       painter.view.draw(...moment);
     },
+    at: (x) => [sceneAt(x), detailAt(x)],
     info: () => ({ s, walk, live, ready: !!painter, ...painter?.info }),
   };
 }
