@@ -2,6 +2,8 @@ import '@fontsource-variable/instrument-sans';
 import 'lenis/dist/lenis.css';
 import './style.css';
 import Lenis from 'lenis';
+import { setUpEvidence } from './evidence.js';
+import { setUpFrame } from './frame.js';
 import { setUpUpload } from './upload.js';
 
 const story = document.querySelector('.story');
@@ -63,6 +65,7 @@ const showText = (p, k) => {
     if (el.shown === o) continue;
     el.shown = o;
     el.style.opacity = o;
+    if (!calm.matches) el.style.transform = `translateY(${((1 - o) * 28).toFixed(1)}px)`;
     // hidden scenes must not catch clicks or keyboard focus
     el.style.visibility = o < 0.02 ? 'hidden' : 'visible';
   }
@@ -72,6 +75,8 @@ const showText = (p, k) => {
 // ---- scrolling
 const lenis = new Lenis({ autoRaf: false, anchors: true, stopInertiaOnNavigate: true });
 setUpUpload({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
+setUpFrame({ lenis, story });
+setUpEvidence();
 let size = { w: 1, h: 1 };
 let storyTop = 0;
 const goal = () => Math.min(Math.max((window.scrollY - storyTop) / size.h, 0), LENGTH);
@@ -91,6 +96,17 @@ const applySize = () => {
   painter?.resize(size);
   painted = '';
 };
+
+// ---- the app names in the headline take turns while it is on screen
+const turns = [...stage.querySelectorAll('.turn span')];
+let turn = 0;
+if (!calm.matches)
+  setInterval(() => {
+    if (s > 0.4 || document.hidden) return;
+    turns.forEach((el, i) => el.classList.toggle('off', i === turn));
+    turn = (turn + 1) % turns.length;
+    turns.forEach((el, i) => el.classList.toggle('on', i === turn));
+  }, 2200);
 
 // ---- the torch follows the mouse in the first two scenes
 const pointer = { x: 0, y: 0, tx: 0, ty: 0 };

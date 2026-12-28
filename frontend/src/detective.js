@@ -124,7 +124,7 @@ export const makeDetective = (parts) => {
       q.fragmentShader
         .replace(
           '#include <roughnessmap_fragment>',
-          '#include <roughnessmap_fragment>\nfloat wt=wet*smoothstep(.15,.85,wN.y)*.75+wet*.5*smoothstep(.52,.75,dn(vec3(oP.x*38.,oP.y*7.,oP.z*38.)));wt=clamp(wt,0.,1.);roughnessFactor=mix(vR,vR>.8?.52:.26,wt*.8);diffuseColor.rgb*=1.-.42*wt;{float ck=step(.8,vR)*step(vR,.875),fd=smoothstep(5.5,1.8,length(vViewPosition));vec3 an=abs(normalize(wN));float hz2=an.x>an.z?oP.z:oP.x;float tw=sin((hz2+oP.y)*1500.)*.5+sin((hz2-oP.y)*620.+dn(oP*60.)*3.)*.35+(dn(oP*vec3(700.,240.,700.))-.5)*1.5;diffuseColor.rgb*=1.+ck*(fd*.15*tw+.34*(dn(oP*vec3(9.,5.,9.))-.5)+.16*(dn(oP*38.)-.5));}',
+          '#include <roughnessmap_fragment>\nfloat wt=wet*smoothstep(.15,.85,wN.y)*.75+wet*.5*smoothstep(.52,.75,dn(vec3(oP.x*38.,oP.y*7.,oP.z*38.)));wt=clamp(wt,0.,1.);roughnessFactor=mix(vR,vR>.8?.52:.26,wt*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11)))*vec3(1.12,1.,.84)*1.55,.68);diffuseColor.rgb*=1.-.42*wt;{float ck=step(.8,vR)*step(vR,.875),fd=smoothstep(5.5,1.8,length(vViewPosition));vec3 an=abs(normalize(wN));float hz2=an.x>an.z?oP.z:oP.x;float tw=sin((hz2+oP.y)*1500.)*.5+sin((hz2-oP.y)*620.+dn(oP*60.)*3.)*.35+(dn(oP*vec3(700.,240.,700.))-.5)*1.5;diffuseColor.rgb*=1.+ck*(fd*.15*tw+.34*(dn(oP*vec3(9.,5.,9.))-.5)+.16*(dn(oP*38.)-.5));}',
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -169,7 +169,7 @@ export const makeDetective = (parts) => {
   cy(0.027, 0.027, 0.022, 0.157);
   const lens = new THREE.Mesh(
     new THREE.CircleGeometry(0.0225, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6.5, 3.5) }),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 7.2, 5.8) }),
   );
   lens.position.z = 0.1685;
   torch.add(lens);
@@ -408,13 +408,13 @@ export const makeDetective = (parts) => {
         vertexShader:
           'attribute float a;varying float A;uniform float px;void main(){A=a;vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(px*.0034/-p.z,1.1,3.2);A*=clamp(5./-p.z,.15,1.);}',
         fragmentShader:
-          'varying float A;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.55,.78,.82)*A*smoothstep(.5,.1,d),1.);}',
+          'varying float A;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.7,.76,.84)*A*smoothstep(.5,.1,d),1.);}',
       }),
     ),
     drips = new THREE.LineSegments(
       dg,
       new THREE.LineBasicMaterial({
-        color: '#8fb9be',
+        color: '#a3b0c2',
         transparent: true,
         opacity: 0.55,
         blending: THREE.AdditiveBlending,

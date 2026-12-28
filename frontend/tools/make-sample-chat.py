@@ -21,9 +21,9 @@ KEY = [
     (datetime(2026, 3, 1, 20, 3), "Ayush", "Goa is too crowded, what about Manali?"),
     (datetime(2026, 3, 1, 20, 4), "Vasu", "Manali sounds lovely"),
     (datetime(2026, 3, 1, 20, 6), "HR", "Fine. I’ll book the bus"),
-    (datetime(2026, 3, 5, 19, 12), "Ayush", "Bad news, I failed my driving test again"),
-    (datetime(2026, 3, 5, 19, 13), "Vasu", "Oh no! You’ll pass next time"),
-    (datetime(2026, 3, 5, 19, 15), "HR", "Third time lucky!"),
+    (datetime(2026, 3, 21, 19, 12), "Ayush", "Bad news, I failed my driving test again"),
+    (datetime(2026, 3, 21, 19, 13), "Vasu", "Oh no! You’ll pass next time"),
+    (datetime(2026, 3, 21, 19, 15), "HR", "Third time lucky!"),
 ]
 rows, day = list(KEY), datetime(2026, 2, 1)
 while day < datetime(2026, 4, 30):

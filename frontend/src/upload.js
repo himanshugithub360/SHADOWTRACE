@@ -62,7 +62,7 @@ export function setUpUpload({ onOpen, onClose }) {
     chat = null;
   };
 
-  async function investigate(file, order = 'auto') {
+  async function investigate(file, order = 'auto', conversation) {
     job?.abort();
     const mine = (job = new AbortController());
     clearErrors();
@@ -72,7 +72,11 @@ export function setUpUpload({ onOpen, onClose }) {
       const form = new FormData();
       form.append('file', file);
       form.append('date_order', order);
+      // most apps write times in UTC: the hours should be the visitor's own
+      form.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC');
+      if (conversation) form.append('conversation', conversation);
       const info = await call('/api/chats', { method: 'POST', body: form, signal: mine.signal });
+      if (info.choose) return choose(file, info.choose);
       chat = { id: info.chat_id, token: info.token, file, order: info.date_order };
       const get = (part) => call(`/api/chats/${chat.id}/${part}`, { token: chat.token, signal: mine.signal });
       const [people, activity] = await Promise.all([get('people'), get('activity')]);
@@ -83,6 +87,30 @@ export function setUpUpload({ onOpen, onClose }) {
       if (mine.signal.aborted) return;
       fail('choose', error.message);
     }
+  }
+
+  // the file holds several conversations: the visitor picks one
+  function choose(file, options) {
+    const find = $('.find');
+    const list = () =>
+      $('.chats').replaceChildren(
+        ...options
+          .filter((o) => o.name.toLowerCase().includes(find.value.trim().toLowerCase()))
+          .map((o) => {
+            const button = make('button');
+            button.append(make('b', o.name), make('span', `${number.format(o.messages)} ${o.messages === 1 ? 'message' : 'messages'}`)); // prettier-ignore
+            button.addEventListener('click', () => investigate(file, 'auto', o.key));
+            const li = make('li');
+            li.append(button);
+            return li;
+          }),
+      );
+    find.value = '';
+    find.hidden = options.length < 8;
+    find.oninput = list;
+    list();
+    show('pick');
+    $('[data-step=pick] h2').focus();
   }
 
   function render(info, people, activity) {
@@ -151,7 +179,8 @@ export function setUpUpload({ onOpen, onClose }) {
 
   const pick = (file) => {
     if (!file) return;
-    if (!/\.(txt|zip)$/i.test(file.name)) return fail('choose', 'Choose the .txt or .zip file that WhatsApp exported.');
+    if (!/\.(txt|zip|json|csv)$/i.test(file.name))
+      return fail('choose', 'Choose the .txt, .zip, .json or .csv file that your chat app made.');
     investigate(file);
   };
 
@@ -180,6 +209,7 @@ export function setUpUpload({ onOpen, onClose }) {
       fail('found', error.message);
     }
   });
+  $('[data-guide]').addEventListener('click', () => box.close());
   $('.close').addEventListener('click', () => box.close());
   box.addEventListener('click', (e) => e.target === box && box.close());
   box.addEventListener('close', () => {

@@ -1,7 +1,7 @@
 # ShadowTrace backend
 
-A FastAPI service that reads WhatsApp exports and returns every ShadowTrace
-analysis as JSON. It reuses the analysis modules in the project root, so the
+A FastAPI service that reads chats from WhatsApp, Instagram, Messenger, Snapchat,
+LinkedIn, Telegram and Google Chat and returns every ShadowTrace analysis as JSON. It reuses the analysis modules in the project root, so the
 Streamlit app and this API share the same calculations.
 
 ## Run it
@@ -20,7 +20,10 @@ Run the tests with `.venv\Scripts\python -m pytest`.
 
 ## How a visit works
 
-1. `POST /api/chats` with the export (`.txt` or `.zip`) returns a `chat_id` and a secret `token`.
+1. `POST /api/chats` with the file the app made (`.txt`, `.zip`, `.json` or `.csv`) returns a `chat_id` and a secret `token`.
+   Send `timezone` (such as `Asia/Kolkata`) too: most apps write times in UTC.
+   A file with several conversations answers `{"choose": [...]}` instead and keeps nothing.
+   Send it again with `conversation` set to the chosen `key`.
 2. Every other request sends `Authorization: Bearer <token>`.
 3. `DELETE /api/chats/{chat_id}` removes the chat and everything computed from it.
 

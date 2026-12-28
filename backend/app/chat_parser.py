@@ -1,4 +1,6 @@
-"""Reads WhatsApp exports from Android and iPhone.
+"""Turns an uploaded chat into the table every analysis works on.
+
+WhatsApp exports are read here, other apps' files in other_apps.py.
 
 The shared preprocessor.py understands one layout: Android, 12-hour clock,
 two-digit year, day first. This module rewrites every other layout into that
@@ -11,10 +13,11 @@ import re
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import settings
+from . import other_apps, settings
 from .engine import data_layer, preprocessor
 
 
@@ -23,9 +26,21 @@ class ChatFileError(ValueError):
 
 
 NOT_A_CHAT = (
-    "We couldn't find any WhatsApp messages in this file. In WhatsApp, open the chat, "
-    "choose Export chat, then upload the .txt or .zip file it creates."
+    "We couldn't find any messages in this file. Upload the file your chat app made: "
+    ".txt or .zip from WhatsApp, .json, .csv or .zip from other apps."
 )
+CHOOSE_JSON = "This download holds web pages, not data. Please ask the app for it again and choose JSON as the format."
+TOO_LARGE = "The chats inside this .zip file are too large. Ask the app for messages only, or a shorter time."
+
+
+class ChooseConversation(Exception):
+    """The file holds several conversations: the visitor has to pick one."""
+
+    def __init__(self, found: list[other_apps.Conversation]):
+        self.options = [
+            {"key": str(i), "name": c.name, "messages": len(c.messages), "last_date": c.messages[-1][0].date()}
+            for i, c in enumerate(found[:300])
+        ]
 
 _STAMP = (
     r"(\d{1,4})[/.\-](\d{1,2})[/.\-](\d{2,4}),?\s+"
@@ -127,7 +142,56 @@ def _clean_body(body: str) -> str:
     return body
 
 
-def parse(raw: bytes, date_order: str = "auto") -> ParsedChat:
+def _other_app(raw: bytes, timezone: str) -> list[other_apps.Conversation]:
+    """Conversations from any app but WhatsApp. Empty if this looks like a WhatsApp export."""
+    try:
+        zone = ZoneInfo(timezone)
+    except (ValueError, OSError, KeyError):
+        zone = ZoneInfo("UTC")
+    if raw[:4] != b"PK\x03\x04":
+        looks_right = raw.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] == b"{" or other_apps.CSV_HEADER.match(raw)
+        return other_apps.read_file(raw, zone) if looks_right else []
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            if any(re.search(r"(?:^|/)(?:_chat|WhatsApp .+)\.txt$", name) for name in archive.namelist()):
+                return []
+            return other_apps.read_zip(archive, settings.MAX_UPLOAD_BYTES, zone)
+    except other_apps.HtmlExport as exc:
+        raise ChatFileError(CHOOSE_JSON) from exc
+    except other_apps.TooLarge as exc:
+        raise ChatFileError(TOO_LARGE) from exc
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError):
+        return []  # read_text explains what is wrong with the file
+
+
+def _table(messages: list[tuple[datetime, str, str]]) -> pd.DataFrame:
+    # preprocessor.py makes the date columns; names and texts go in afterwards, so nothing
+    # written in a message can be mistaken for the start of another one.
+    stamps = (f"{when:%d/%m/%y, %I:%M} {'pm' if when.hour >= 12 else 'am'} - x: x" for when, _, _ in messages)
+    df = preprocessor.preprocess("\n".join(stamps))
+    df["user"] = [" ".join(str(who).split()) or "Unknown" for _, who, _ in messages]
+    df["message"] = [text.replace("@", " ") for _, _, text in messages]
+    return df
+
+
+def _finish(df: pd.DataFrame) -> pd.DataFrame:
+    df = data_layer._optimize_dtypes(df)
+    # Names stay plain text: as a pandas category, WhatsApp's own notices and
+    # filtered-out people would reappear in results as participants with no data.
+    df["user"] = df["user"].astype(object)
+    return df
+
+
+def parse(raw: bytes, date_order: str = "auto", timezone: str = "UTC", conversation: str | None = None) -> ParsedChat:
+    found = _other_app(raw, timezone)
+    if found:
+        if len(found) > 1 and conversation is None:
+            raise ChooseConversation(found)
+        chosen = int(conversation) if conversation and conversation.isdecimal() else 0
+        if chosen >= len(found):
+            raise ChatFileError("That conversation isn't in this file. Please choose again.")
+        return ParsedChat(_finish(_table(found[chosen].messages)), "dmy", True)
+
     entries = _split(read_text(raw))
     if not entries:
         raise ChatFileError(NOT_A_CHAT)
@@ -142,10 +206,7 @@ def parse(raw: bytes, date_order: str = "auto") -> ParsedChat:
     if not lines:
         raise ChatFileError("The dates in this chat couldn't be read. Try choosing a different date order.")
 
-    df = data_layer._optimize_dtypes(preprocessor.preprocess("\n".join(lines)))
-    # Names stay plain text: as a pandas category, WhatsApp's own notices and
-    # filtered-out people would reappear in results as participants with no data.
-    df["user"] = df["user"].astype(object)
+    df = _finish(preprocessor.preprocess("\n".join(lines)))
     if (df["user"] == "group_notification").all():
         raise ChatFileError("This chat has no messages from people, only WhatsApp notices.")
     return ParsedChat(df, order, certain)

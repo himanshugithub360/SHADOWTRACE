@@ -53,10 +53,10 @@ void main(){
   vec3 ab=b-a;float t=clamp(dot(p-a,ab)/dot(ab,ab),0.,1.);
   float beam=smoothstep(.10+.95*t,0.,length(p-a-ab*t))*on;
   vec3 l=p-lamp,s=p-screen;
-  C=vec3(.10,.18,.19)*mix(.35,1.,smoothstep(9.,1.,y))           // sky glow, strongest near the street
-   +vec3(.66,.85,.92)*lampOn*.68/(1.+dot(l,l)*1.1)
-   +vec3(.50,.66,.60)*.42/(1.+dot(s,s)*.8)
-   +vec3(1.,.66,.34)*beam*2.6;
+  C=vec3(.14,.16,.185)*mix(.35,1.,smoothstep(9.,1.,y))           // sky glow, strongest near the street
+   +vec3(.76,.83,.92)*lampOn*.68/(1.+dot(l,l)*1.1)
+   +vec3(.58,.62,.66)*.42/(1.+dot(s,s)*.8)
+   +vec3(1.,.9,.76)*beam*2.6;
   float glint=.17+1.15*pow(h1(seed.x*77.,n),7.);                 // most drops are dim, a few catch the light
   C*=glint*min(w*3.6/wide,1.)*mix(1.5,1.,big)*smoothstep(.35,1.1,z)*smoothstep(13.,9.,length(eye.xz))*(1.+z*.16);
   soft=clamp(max(blur/(w+blur)*1.4,need*1.6/wide-.2),0.,1.);q=position.xy;
@@ -89,7 +89,7 @@ void main(){
   vec3 side=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));
   vec3 p=c+side*position.x*k+vec3(0.,position.y*k*1.25,0.);
   vec3 l=c-lamp,s=c-screen;float z=-(viewMatrix*vec4(p,1.)).z;
-  C=(vec3(.10,.18,.19)+vec3(.66,.85,.92)*lampOn*1.2/(1.+dot(l.xz,l.xz)*.6)+vec3(.50,.66,.60)*.7/(1.+dot(s.xz,s.xz)*.7))
+  C=(vec3(.14,.16,.185)+vec3(.76,.83,.92)*lampOn*1.2/(1.+dot(l.xz,l.xz)*.6)+vec3(.58,.62,.66)*.7/(1.+dot(s.xz,s.xz)*.7))
     *smoothstep(.7,1.5,z)*smoothstep(12.,6.,z);
   q=position.xy;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 }`,

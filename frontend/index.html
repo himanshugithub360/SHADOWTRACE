@@ -3,32 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ShadowTrace: there’s more in your chats</title>
+    <title>ShadowTrace: every conversation leaves a trace</title>
     <meta
       name="description"
-      content="Upload a WhatsApp chat and see who starts it, when you really talk and how the mood moved."
+      content="Upload a chat from WhatsApp, Instagram, Messenger, Snapchat, LinkedIn, Telegram or Google Chat and see who starts it, when you really talk and how the mood moved."
     />
-    <meta name="theme-color" content="#070b0d" />
+    <meta name="theme-color" content="#07090c" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <style>
       html,
       body {
-        background: #070b0d;
+        background: #07090c;
       }
     </style>
   </head>
   <body>
-    <a class="skip" href="#how">Skip the animated story</a>
+    <a class="skip" href="#answers">Skip the animated story</a>
 
     <header class="nav">
-      <a class="brand" href="#top">ShadowTrace</a>
+      <a class="brand" href="#top">
+        <svg viewBox="8 6 48 48" aria-hidden="true">
+          <path d="M14 40L40 12a14 14 0 0 1 12 20z" fill="#8b95a3" />
+          <circle cx="43" cy="22" r="13" fill="#e6cfcb" />
+          <path d="M8 46l8-8 6 6-8 8z" fill="#c3cad4" />
+        </svg>
+        <span><b>SHADOWTRACE</b><small>Every conversation leaves a trace.</small></span>
+      </a>
       <nav aria-label="Main">
-        <a href="#how">How it works</a>
         <a href="#answers">What it finds</a>
+        <a href="#how">Chat apps</a>
         <a href="#privacy">Privacy</a>
       </nav>
-      <button class="btn orange compact" data-upload>Upload a chat</button>
+      <button class="btn main compact" data-upload>Upload a chat</button>
+      <button class="open-menu" aria-label="Open the menu" aria-haspopup="dialog"><i></i><i></i></button>
     </header>
+
+    <dialog class="menu" aria-label="Menu">
+      <button class="close" aria-label="Close the menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <nav aria-label="Menu">
+        <a href="#answers">What it finds</a>
+        <a href="#how">Chat apps</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <div class="actions">
+        <button class="btn main" data-upload>Upload a chat</button>
+        <button class="btn ghost" data-sample>Try a sample chat</button>
+      </div>
+      <p>Every conversation leaves a trace.</p>
+    </dialog>
 
     <main id="top">
       <section class="story" aria-label="How ShadowTrace investigates a chat">
@@ -42,91 +68,215 @@
           <div class="shade"></div>
 
           <div class="scene hero" data-scene="street">
-            <h1>There’s more in your chats.</h1>
-            <p>Upload one of your WhatsApp chats. ShadowTrace investigates it and shows you what you missed.</p>
+            <h1 aria-label="What are your chats really saying?">
+              What are your
+              <span class="turn"
+                ><span class="on">WhatsApp</span><span>Instagram</span><span>Messenger</span><span>Snapchat</span
+                ><span>LinkedIn</span><span>Telegram</span><span>Google Chat</span></span
+              >
+              chats really saying?
+            </h1>
+            <p>Upload one. ShadowTrace follows the clues and shows you who, when and how it felt.</p>
             <div class="actions">
-              <button class="btn orange" data-upload>Upload a chat</button>
+              <button class="btn main" data-upload>Upload a chat</button>
               <button class="btn ghost" data-sample>Try a sample chat</button>
             </div>
           </div>
           <div class="scene" data-scene="clues">
-            <h2>Shine a light on any chat.</h2>
-            <p>Clues appear where the torch lands: who decides, who helps, when the mood turns.</p>
+            <h2>Read between the messages.</h2>
+            <p>The torch finds what you scrolled past: a changed plan, a quiet favour, a bad day.</p>
           </div>
           <div class="scene" data-scene="clock">
-            <h2>See when you talk.</h2>
-            <p>One light for every hour of the day. This group comes alive from 7 to 10 pm.</p>
+            <h2>The hours give you away.</h2>
+            <p>Each tower is one hour of the day. In this group, the evening comes alive from 7 to 10 pm.</p>
           </div>
           <div class="scene" data-scene="mood">
-            <h2>See how it felt.</h2>
-            <p>The mood runs as one line. It drops on 5 March, then the trip lifts everyone.</p>
+            <h2>Every mood leaves a mark.</h2>
+            <p>On 21 March the line falls: a driving test went wrong. Then the friends lift it again.</p>
           </div>
           <div class="scene" data-scene="people">
-            <h2>See who does what.</h2>
-            <p>Vasu starts chats. HR gets things done. Ayush changes the plan.</p>
+            <h2>Everyone plays a part.</h2>
+            <p>Vasu starts it. HR sorts it out. Ayush changes the plan. All three join in almost every evening.</p>
           </div>
           <div class="scene" data-scene="report">
-            <h2>Then the whole story.</h2>
-            <p>A clear report, with the real messages behind every finding.</p>
+            <h2>Case closed.</h2>
+            <p>Everything the chat was telling you, on one page.</p>
             <div class="actions">
-              <button class="btn orange" data-upload>Upload a chat</button>
+              <button class="btn main" data-upload>Upload a chat</button>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="how" id="how">
-        <h2>From your phone to the first clue</h2>
-        <ol>
-          <li>
-            <h3>Export the chat</h3>
-            <p>
-              <b>Android:</b> open the chat, tap the three dots, then More and Export chat. <br /><b>iPhone:</b> open
-              the chat, tap its name, then Export Chat. <br />Choose “Without media”.
-            </p>
-          </li>
-          <li>
-            <h3>Upload the file</h3>
-            <p>Use the .txt or .zip file exactly as WhatsApp saved it. No account needed.</p>
-          </li>
-          <li>
-            <h3>Read what turned up</h3>
-            <p>See who keeps the chat going, who replies fastest and when everyone is awake.</p>
-          </li>
-        </ol>
+      <section class="ask" id="answers">
+        <div>
+          <h2>How well can you read a chat?</h2>
+          <p>Three friends, 875 messages. Make your guess first, then see the evidence.</p>
+          <ul>
+            <li>
+              <button data-ask="starts" aria-pressed="false">Who starts the conversation?<small></small></button>
+            </li>
+            <li>
+              <button data-ask="replies" aria-pressed="false">Who replies fastest?<small></small></button>
+            </li>
+            <li>
+              <button data-ask="awake" aria-pressed="false">When is the group awake?<small></small></button>
+            </li>
+            <li>
+              <button data-ask="late" aria-pressed="false">Who is always late?<small></small></button>
+            </li>
+            <li>
+              <button data-ask="said" aria-pressed="false">Who failed a driving test?<small></small></button>
+            </li>
+          </ul>
+        </div>
+        <div class="sheet" aria-live="polite">
+          <div class="answer"></div>
+          <button class="btn dark" data-next hidden>Next question</button
+          ><button class="btn dark" data-upload data-own hidden>Now try your own chat</button
+          ><small>Answers come from the made-up sample chat</small>
+        </div>
       </section>
 
-      <section class="answers" id="answers">
-        <h2>Questions it can answer</h2>
-        <ul>
-          <li>Who starts the conversation?</li>
-          <li>Who replies first, and who takes hours?</li>
-          <li>What time does the group wake up?</li>
-          <li>When did the mood change?</li>
-          <li>What do we always end up talking about?</li>
-          <li>Who said that, and when?</li>
-        </ul>
+      <section class="wall">
+        <div class="wall-top">
+          <h2>875 messages. Each one left a trace.</h2>
+          <p>
+            Every dot is one message in the sample chat, from February to April. Point at one to read it, or follow one
+            person.
+          </p>
+        </div>
+        <div class="people" role="group" aria-label="Show messages from">
+          <button data-person="" aria-pressed="true">Everyone</button>
+          <button data-person="Vasu" aria-pressed="false">Vasu</button>
+          <button data-person="HR" aria-pressed="false">HR</button>
+          <button data-person="Ayush" aria-pressed="false">Ayush</button>
+        </div>
+        <div class="plot">
+          <div class="times" aria-hidden="true">
+            <span>5 am</span><span>11 am</span><span>5 pm</span><span>11 pm</span>
+          </div>
+          <canvas
+            tabindex="0"
+            role="img"
+            aria-label="All 875 messages by day and time of day. Most sit between 7 and 10 pm. Use the arrow keys to read them one by one."
+          ></canvas>
+          <div class="found" aria-live="polite"></div>
+        </div>
+        <div class="months" aria-hidden="true"><span>February</span><span>March</span><span>April</span></div>
+      </section>
+
+      <section class="which">
+        <h2>Which chat would you open first?</h2>
+        <dl>
+          <div>
+            <dt>Friends</dt>
+            <dd>Who makes the plans, and who changes them?</dd>
+          </div>
+          <div>
+            <dt>Partner</dt>
+            <dd>Who writes first, and who waits for a reply?</dd>
+          </div>
+          <div>
+            <dt>Family</dt>
+            <dd>Who keeps everyone talking?</dd>
+          </div>
+          <div>
+            <dt>Work</dt>
+            <dd>Which hours does the team really keep?</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="how" id="how">
+        <h2>Seven apps. One detective.</h2>
+        <p>Choose where you talk and see how to get your chat out.</p>
+        <div class="apps" role="group" aria-label="Chat app">
+          <button data-app="whatsapp" aria-pressed="false">WhatsApp</button
+          ><button data-app="instagram" aria-pressed="false">Instagram</button
+          ><button data-app="messenger" aria-pressed="false">Messenger</button
+          ><button data-app="snapchat" aria-pressed="false">Snapchat</button
+          ><button data-app="linkedin" aria-pressed="false">LinkedIn</button
+          ><button data-app="telegram" aria-pressed="false">Telegram</button
+          ><button data-app="google" aria-pressed="false">Google Chat</button>
+        </div>
+        <div class="guide">
+          <div>
+            <div class="kinds" role="group" aria-label="Your phone">
+              <button data-kind="android" aria-pressed="true">Android</button
+              ><button data-kind="iphone" aria-pressed="false">iPhone</button>
+            </div>
+            <ol class="steps">
+              <li>
+                <button><span></span></button>
+              </li>
+              <li>
+                <button><span></span></button>
+              </li>
+              <li>
+                <button><span></span></button>
+              </li>
+              <li>
+                <button><span></span></button>
+              </li>
+            </ol>
+            <p class="hint"></p>
+            <div class="actions">
+              <button class="btn main" data-upload>Upload a chat</button>
+              <button class="btn ghost" data-play>Pause</button>
+            </div>
+          </div>
+          <div class="stand" aria-hidden="true">
+            <div class="device">
+              <i class="keys"></i>
+              <div class="glass"></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="privacy" id="privacy">
-        <h2>Your chat stays yours</h2>
-        <dl>
-          <div>
-            <dt>Never saved to disk</dt>
-            <dd>Your chat is held in memory while you look at it. There is no copy to lose.</dd>
-          </div>
-          <div>
-            <dt>Gone within about an hour</dt>
-            <dd>It is removed after an hour without use. You can also delete it yourself at any time.</dd>
-          </div>
-          <div>
-            <dt>AI only when you ask</dt>
-            <dd>
-              The first findings use no AI. AI features send names and messages to an outside AI provider, and only when
+        <div class="lead">
+          <h2>Your chat stays yours</h2>
+          <p>
+            It is held in memory while you look at it and never saved to disk. After an hour without use it is gone, or
+            you can delete it yourself at any time.
+          </p>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>Will the others know I exported the chat?</summary>
+            <p>No. The app makes the file for you and tells nobody. Please only upload chats you’re part of.</p>
+          </details>
+          <details>
+            <summary>Does AI read my messages?</summary>
+            <p>
+              Not for the first findings. AI features send names and messages to an outside AI provider, and only when
               you use them.
-            </dd>
-          </div>
-        </dl>
+            </p>
+          </details>
+          <details>
+            <summary>Which chats can I upload?</summary>
+            <p>
+              Private and group chats from WhatsApp, Instagram, Messenger, Snapchat, LinkedIn, Telegram and Google Chat,
+              as the .txt, .zip, .json or .csv file the app gives you. Up to 50 MB.
+            </p>
+          </details>
+          <details>
+            <summary>My file holds all my chats. What happens?</summary>
+            <p>You choose one conversation from a list. Only that one is kept, and only in memory.</p>
+          </details>
+          <details>
+            <summary>Do I need an account?</summary>
+            <p>No. Upload the file and the findings appear on the same page.</p>
+          </details>
+          <details>
+            <summary>Can I look around without a chat of my own?</summary>
+            <p>
+              Yes. The sample is a made-up chat between three friends, read in exactly the same way as yours would be.
+            </p>
+          </details>
+        </div>
       </section>
 
       <section class="start">
@@ -134,16 +284,35 @@
         <div>
           <h2>Open your first case.</h2>
           <div class="actions">
-            <button class="btn orange" data-upload>Upload a chat</button>
+            <button class="btn main" data-upload>Upload a chat</button>
             <button class="btn ghost" data-sample>Try a sample chat</button>
           </div>
         </div>
       </section>
     </main>
 
-    <footer>
-      <b>ShadowTrace</b>
-      <span>Not connected to or endorsed by WhatsApp.</span>
+    <footer class="foot">
+      <canvas aria-hidden="true"></canvas>
+      <div class="foot-top">
+        <p class="tagline">Every conversation leaves a trace.</p>
+        <nav aria-label="Footer">
+          <ul>
+            <li><a href="#answers">What it finds</a></li>
+            <li><a href="#how">Chat apps</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+          </ul>
+          <ul>
+            <li><button data-upload>Upload a chat</button></li>
+            <li><button data-sample>Try a sample chat</button></li>
+            <li><a href="#top">Back to the start</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="name" role="img" aria-label="ShadowTrace"></div>
+      <div class="foot-end">
+        <span>© 2026 ShadowTrace</span>
+        <span>Not connected to or endorsed by any of the chat apps named here.</span>
+      </div>
     </footer>
 
     <dialog class="case" aria-labelledby="case-title">
@@ -156,17 +325,26 @@
       <div data-step="choose">
         <h2 id="case-title">Upload a chat</h2>
         <label class="drop">
-          <input type="file" accept=".txt,.zip" />
-          <strong>Choose the exported file</strong>
-          <span>or drop it here. A .txt or .zip file, up to 50 MB.</span>
+          <input type="file" accept=".txt,.zip,.json,.csv" />
+          <strong>Choose the file from your chat app</strong>
+          <span>or drop it here. A .txt, .zip, .json or .csv file, up to 50 MB.</span>
         </label>
         <p class="error" role="alert" hidden></p>
         <p class="note">
           Your chat is held in memory only and removed after an hour without use. Only upload chats you’re part of.
         </p>
-        <button class="link" data-sample>No file ready? Try a made-up sample chat</button>
+        <a class="link" href="#how" data-guide>How do I get the file?</a><br /><button class="link" data-sample>
+          No file ready? Try a made-up sample chat
+        </button>
       </div>
 
+      <div data-step="pick" hidden>
+        <h2 tabindex="-1">Which chat?</h2>
+        <p class="summary">This file holds several conversations. Choose one to investigate.</p>
+        <input class="find" type="search" placeholder="Search by name" aria-label="Search by name" />
+        <p class="error" role="alert" hidden></p>
+        <ul class="chats"></ul>
+      </div>
       <div data-step="reading" hidden>
         <h2>Reading the chat</h2>
         <p role="status">Looking for who, when and how often. Long chats can take a minute.</p>
@@ -190,7 +368,7 @@
         <dl class="facts"></dl>
         <p class="error" role="alert" hidden></p>
         <div class="actions">
-          <button class="btn orange" data-again>Upload another chat</button>
+          <button class="btn main" data-again>Upload another chat</button>
           <button class="btn ghost" data-delete>Delete this chat now</button>
         </div>
       </div>

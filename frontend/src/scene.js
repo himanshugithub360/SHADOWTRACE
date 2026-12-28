@@ -15,8 +15,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import fontUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import { makeRain } from './rain.js';
 import { loadDetective, makeDetective } from './detective.js';
+import { LOOK, glsl } from './look.js';
 
 const SCORE = 93;
+
+const PAINT = { AIR: LOOK.air, LAMP: LOOK.lamp, ACC: LOOK.accent, STONE: LOOK.stone };
+const paint = (code) =>
+  code.replace(/\b(AIR|LAMP|ACC|STONE)\(([.\d]+)\)/g, (_, name, k) => glsl(THREE, PAINT[name], +k));
 
 export async function createScene(canvas, { small = false, onStarted = () => {} } = {}) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -25,8 +30,8 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
   const S = new THREE.Scene(),
     cam = new THREE.PerspectiveCamera(36, 16 / 9, 0.05, 100),
     v = (...a) => new THREE.Vector3(...a);
-  S.background = new THREE.Color('#05090b');
-  S.fog = new THREE.FogExp2('#0a2226', 0.03);
+  S.background = new THREE.Color(LOOK.night);
+  S.fog = new THREE.FogExp2(new THREE.Color(LOOK.air).multiplyScalar(0.04), 0.03);
   S.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
   S.environmentIntensity = 0.16;
   const gl = r.getContext(),
@@ -123,7 +128,8 @@ export async function createScene(canvas, { small = false, onStarted = () => {} 
         uniforms: u,
         vertexShader:
           'varying vec2 w;varying float z;void main(){w=uv;vec4 p=modelViewMatrix*vec4(position,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
-        fragmentShader: `varying vec2 w;varying float z;uniform sampler2D A,B,C;uniform vec2 hit;uniform float R,m,dim,tm;
+        fragmentShader:
+          paint(`varying vec2 w;varying float z;uniform sampler2D A,B,C;uniform vec2 hit;uniform float R,m,dim,tm;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // rain on the glass: xy how the drop bends the picture, z how much drop there is
 vec3 drop(vec2 g,float keep,float size){vec2 i=floor(g),c=vec2(.3)+.4*vec2(h2(i),h2(i+7.));float r=size*(.45+.55*h2(i+3.));vec2 d=fract(g)-c;float k=smoothstep(r,r*.55,length(d))*step(keep,h2(i+11.));return vec3(d/r*k,k);}
@@ -133,10 +139,10 @@ float y=fract(f);vec2 d=vec2(x*1.,(y-.3)*2.9);float k=smoothstep(.2,.1,length(d)
 float trail=smoothstep(.07,.0,abs(x))*step(.3,y)*smoothstep(1.,.3,y)*on;n+=vec3(x/.07*trail*.5,0.,trail*.25);return n;}
 void main(){vec3 n=glass(w);vec2 q=clamp(w-n.xy*vec2(.009,.0044),0.,1.);vec3 a=texture2D(A,q).rgb,b=texture2D(B,q).rgb,c=texture2D(C,q).rgb;
 float d=length((w-hit)*vec2(1.,2.065));float k=R>0.?smoothstep(R,R*.86,d):0.;float hal=R>0.?exp(-pow(d/(R*1.7),2.))*.1:0.;
-vec3 o=a*(dim*mix(vec3(.55,.85,.95),vec3(1.),step(.75,dim))+hal*vec3(1.,.75,.4)*1.5);
-o=mix(o,b*vec3(1.08,1.,.86)*(1.02-.25*d/max(R,.01)),k);o=mix(o,c*.86,m);
-o+=n.z*pow(max(dot(n.xy,vec2(-.45,.75)),0.),3.)*(vec3(.14,.22,.23)+k*vec3(.5,.4,.25));
-float fg=1.-exp(-pow(z*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=vec4(o,1.);}`,
+vec3 o=a*(dim*mix(vec3(.8,.88,1.),vec3(1.),step(.75,dim))+hal*LAMP(1.2));
+o=mix(o,b*vec3(.97,.9,.87)*(1.02-.25*d/max(R,.01)),k);o=mix(o,c*.86,m);
+o+=n.z*pow(max(dot(n.xy,vec2(-.45,.75)),0.),3.)*(vec3(.17,.2,.24)+k*vec3(.44,.41,.36));
+float fg=1.-exp(-pow(z*.034,2.));o=mix(o,AIR(.036),fg);gl_FragColor=vec4(o,1.);}`),
       }),
     );
     s.position.z = 0.002;
@@ -184,14 +190,14 @@ float fg=1.-exp(-pow(z*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=ve
     g.font = '700 560px "ShadowTrace 3D"';
     g.letterSpacing = '-34px';
     g.textBaseline = 'alphabetic';
-    g.fillStyle = '#ff8a1f';
+    g.fillStyle = LOOK.accent;
     g.fillText(n, 0, 480);
-    g.fillStyle = '#22343a';
+    g.fillStyle = '#2b3038';
     g.beginPath();
     g.roundRect(0, 590, 1026, 42, 21);
     g.fill();
     if (n) {
-      g.fillStyle = '#ff8a1f';
+      g.fillStyle = LOOK.accent;
       g.beginPath();
       g.roundRect(0, 590, Math.max((1026 * n) / 100, 42), 42, 21);
       g.fill();
@@ -279,7 +285,9 @@ float fg=1.-exp(-pow(z*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=ve
         'varying float t;varying vec3 n,e;void main(){t=position.z;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',
       fragmentShader:
         nz +
-        'varying float t;varying vec3 n,e;uniform float o,tm;void main(){float f=pow(max(abs(dot(normalize(n),normalize(e))),1e-4),1.6)*(.55+.9*n3(vec3(e.xy*2.2,t*3.-tm*.5)));gl_FragColor=vec4(vec3(1.,.72,.4)*f*(.5*exp(-t*3.2)+.012)*o,1.);}',
+        paint(
+          'varying float t;varying vec3 n,e;uniform float o,tm;void main(){float f=pow(max(abs(dot(normalize(n),normalize(e))),1e-4),1.6)*(.55+.9*n3(vec3(e.xy*2.2,t*3.-tm*.5)));gl_FragColor=vec4(LAMP(1.)*f*(.5*exp(-t*3.2)+.012)*o,1.);}',
+        ),
     }),
   );
   S.add(beam);
@@ -301,12 +309,12 @@ float fg=1.-exp(-pow(z*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=ve
         'uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;void main(){u=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:
         nz +
-        `uniform sampler2D tDiffuse;uniform float tm,lp;varying vec4 u;varying vec3 w;
+        paint(`uniform sampler2D tDiffuse;uniform float tm,lp;varying vec4 u;varying vec3 w;
 float fb(vec2 p){return n3(vec3(p,1.))*.55+n3(vec3(p*2.3,4.))*.3+n3(vec3(p*5.1,9.))*.15;}
 vec2 rip(vec2 p){vec2 c=floor(p),o=vec2(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 q=c+vec2(i,j);float h=h3(vec3(q,2.)),t=fract(tm*(.8+h*.5)+h*7.);vec2 ce=q+vec2(h3(vec3(q,5.)),h3(vec3(q,8.)));vec2 d=p-ce;float l=length(d);o+=d/max(l,.01)*sin((l-t*.55)*42.)*smoothstep(.09,0.,abs(l-t*.55))*(1.-t);}return o;}
 void main(){float D=length(w-cameraPosition);float pd=smoothstep(.46,.56,fb(w.xz*.42+3.));float gr=n3(vec3(w.xz*42.,1.));vec2 st=u.xy/u.w;vec2 off=(vec2(n3(vec3(w.xz*9.,2.)),n3(vec3(w.xz*9.,6.)))-.5)*mix(.035,.004,pd)+rip(w.xz*2.4)*.012*pd*exp(-D*.07);float bl=mix(.05,.006,pd);vec3 c=vec3(0.);float W=0.;for(int i=-3;i<=3;i++){float k=(float(i)+(gr-.5)*.8)/3.;float q=exp(-k*k*2.5);c+=min(texture2D(tDiffuse,st+off+vec2(gr-.5,0.)*bl*.35+vec2(0.,k*bl)).rgb,vec3(.95))*q;W+=q;}c/=W;
 vec3 V=normalize(cameraPosition-w);float fr=.25+.75*pow(clamp(1.-V.y,0.,1.),3.);vec2 rel=w.xz-vec2(1.9,.9);float pool=exp(-dot(rel*vec2(.8,.55),rel*vec2(.8,.55))*.16);
-vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*fr*mix(.42,.95,pd);float fg=1.-exp(-pow(D*.034,2.));o=mix(o,vec3(.004,.02,.024),fg);gl_FragColor=vec4(o,1.);}`,
+vec3 as=AIR(.026)*(.5+gr)+LAMP(.08)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*fr*mix(.42,.95,pd);float fg=1.-exp(-pow(D*.034,2.));o=mix(o,AIR(.036),fg);gl_FragColor=vec4(o,1.);}`),
     },
   });
   fl.rotation.x = -Math.PI / 2;
@@ -351,8 +359,9 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
         uniforms: { a: { value: 0 } },
         vertexShader:
           'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader:
-          'varying vec2 u;uniform float a;void main(){float r=length(u),R=.12+a*.8,s=0.;for(int i=0;i<3;i++){float q=R-float(i)*.13;if(q>0.)s+=exp(-pow(abs(r-q)/.022,2.))*(1.-float(i)*.3);}float an=atan(u.y,u.x);float dr=exp(-pow(abs(r-.10-a*.5)/.05,2.))*step(.86,fract(sin(floor(an*9.)*12.98)*43758.5))*step(a,.35);gl_FragColor=vec4(vec3(.32,.62,.66)*(s*.55+dr*1.2)*(1.-a)*(1.-a)*smoothstep(1.,.8,r),1.);}',
+        fragmentShader: paint(
+          'varying vec2 u;uniform float a;void main(){float r=length(u),R=.12+a*.8,s=0.;for(int i=0;i<3;i++){float q=R-float(i)*.13;if(q>0.)s+=exp(-pow(abs(r-q)/.022,2.))*(1.-float(i)*.3);}float an=atan(u.y,u.x);float dr=exp(-pow(abs(r-.10-a*.5)/.05,2.))*step(.86,fract(sin(floor(an*9.)*12.98)*43758.5))*step(a,.35);gl_FragColor=vec4(AIR(1.2)*(s*.55+dr*1.2)*(1.-a)*(1.-a)*smoothstep(1.,.8,r),1.);}',
+        ),
       }),
     );
     m.frustumCulled = false;
@@ -362,7 +371,6 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
   const burst = Array.from({ length: 6 }, () => {
     const m = steps[0].clone();
     m.material = steps[0].material.clone();
-    m.material.fragmentShader = m.material.fragmentShader.replace('vec3(.32,.62,.66)', 'vec3(.35,.95,.75)');
     m.scale.setScalar(1.35);
     S.add(m);
     return m;
@@ -387,7 +395,9 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
           'varying vec2 u;varying vec3 w;void main(){u=uv*2.-1.;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
         fragmentShader:
           nz +
-          'varying vec2 u;varying vec3 w;uniform vec3 man;uniform float on;void main(){float a=length((u-vec2(.06*u.y,.36))*vec2(1.25,1.75))-.92,b=length((u-vec2(0.,-.70))*vec2(1.55,3.5))-.9;float s=smoothstep(.10,-.06,min(a,b));float tread=.45+.55*smoothstep(.25,.6,abs(sin(u.y*19.+u.x*u.x*3.)));float worn=smoothstep(.25,.62,n3(vec3(w.xz*17.,3.)));float d=length(w.xz-man.xz);gl_FragColor=vec4(vec3(1.,.42,.07)*s*tread*worn*on*(.10+1.15*exp(-d*d*.11)),1.);}',
+          paint(
+            'varying vec2 u;varying vec3 w;uniform vec3 man;uniform float on;void main(){float a=length((u-vec2(.06*u.y,.36))*vec2(1.25,1.75))-.92,b=length((u-vec2(0.,-.70))*vec2(1.55,3.5))-.9;float s=smoothstep(.10,-.06,min(a,b));float tread=.45+.55*smoothstep(.25,.6,abs(sin(u.y*19.+u.x*u.x*3.)));float worn=smoothstep(.25,.62,n3(vec3(w.xz*17.,3.)));float d=length(w.xz-man.xz);gl_FragColor=vec4(ACC(1.)*s*tread*worn*on*(.10+1.15*exp(-d*d*.11)),1.);}',
+          ),
       });
     const route = [];
     for (let i = 0; i < 9; i++) route.push(v(-2.55 + i * 0.47, 0.034, 4.75 - i * 0.58));
@@ -416,7 +426,9 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
           'varying vec2 u;varying vec3 w;void main(){u=uv;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader:
           nz +
-          'uniform float tm,k,s;varying vec2 u;varying vec3 w;void main(){vec3 p=vec3(w.x*.28+s+tm*.12,w.y*.5,tm*.07+s);float f=n3(p)*.6+n3(p*2.4)*.28+n3(p*5.)*.12;f=smoothstep(.32,.85,f)*pow(max(1.-u.y,0.),1.6)*smoothstep(0.,.12,u.y)*smoothstep(0.,.2,u.x)*smoothstep(1.,.8,u.x);gl_FragColor=vec4(vec3(.32,.85,.88)*f*k*(.7+.6*n3(vec3(w.x*7.,w.y*.8+tm*5.,s))),1.);}',
+          paint(
+            'uniform float tm,k,s;varying vec2 u;varying vec3 w;void main(){vec3 p=vec3(w.x*.28+s+tm*.12,w.y*.5,tm*.07+s);float f=n3(p)*.6+n3(p*2.4)*.28+n3(p*5.)*.12;f=smoothstep(.32,.85,f)*pow(max(1.-u.y,0.),1.6)*smoothstep(0.,.12,u.y)*smoothstep(0.,.2,u.x)*smoothstep(1.,.8,u.x);gl_FragColor=vec4(AIR(1.25)*f*k*(.7+.6*n3(vec3(w.x*7.,w.y*.8+tm*5.,s))),1.);}',
+          ),
       }),
     );
     m.position.set(0, 4.2, z);
@@ -429,8 +441,9 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
       depthWrite: false,
       vertexShader:
         'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-      fragmentShader:
-        'varying vec3 w;void main(){float d=length((w.xy-vec2(2.,2.6))*vec2(.75,1.));vec3 c=vec3(.002,.005,.0065)+vec3(.02,.1,.11)*exp(-d*d*.0035);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.)-.5)*.0016;gl_FragColor=vec4(c,1.);}',
+      fragmentShader: paint(
+        'varying vec3 w;void main(){float d=length((w.xy-vec2(2.,2.6))*vec2(.75,1.));vec3 c=AIR(.012)+AIR(.15)*exp(-d*d*.0035);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.)-.5)*.0016;gl_FragColor=vec4(c,1.);}',
+      ),
     }),
   );
   hz.position.set(2, 13, -40);
@@ -447,8 +460,9 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
         depthWrite: false,
         vertexShader:
           'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader:
-          'varying vec2 u;void main(){float y=max(u.y-.0,0.);vec3 c=vec3(.002,.005,.0065)+vec3(.02,.1,.11)*exp(-y*y*9.)*.9;c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.)-.5)*.0016;gl_FragColor=vec4(c,1.);}',
+        fragmentShader: paint(
+          'varying vec2 u;void main(){float y=max(u.y-.0,0.);vec3 c=AIR(.012)+AIR(.15)*exp(-y*y*9.)*.9;c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.)-.5)*.0016;gl_FragColor=vec4(c,1.);}',
+        ),
       }),
     );
     m.position.set(x, 13, z);
@@ -458,17 +472,17 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
     S.add(m);
     return m;
   });
-  const key = new THREE.PointLight('#d9ffe9', 26, 14, 2);
+  const key = new THREE.PointLight('#eef2f8', 26, 14, 2);
   S.add(key);
-  const warm = new THREE.PointLight('#ff9a3c', 2.2, 4, 2);
+  const warm = new THREE.PointLight(LOOK.lamp, 1.6, 4, 2);
   S.add(warm);
-  const lamp = new THREE.PointLight('#bfe2f2', 0, 9, 2),
-    lamp2 = new THREE.PointLight('#ffc48a', 0, 7, 2);
+  const lamp = new THREE.PointLight(LOOK.air, 0, 9, 2),
+    lamp2 = new THREE.PointLight(LOOK.lamp, 0, 7, 2);
   S.add(lamp, lamp2);
-  const rim = new THREE.DirectionalLight('#8fc8ff', 2.6);
+  const rim = new THREE.DirectionalLight(LOOK.air, 2.6);
   rim.position.set(-6, 5, 2.5);
   S.add(rim);
-  const rim2 = new THREE.DirectionalLight('#ffb070', 0.7);
+  const rim2 = new THREE.DirectionalLight(LOOK.lamp, 0.7);
   rim2.position.set(5, 6, 4);
   S.add(rim2);
   const co = new EffectComposer(
@@ -476,7 +490,7 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
     new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 0 : 2 }),
   );
   co.addPass(new RenderPass(S, cam));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.75, 0.72);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.7, 0.8);
   // The glow blurs: one broken pixel (not a number) would turn the whole picture black.
   bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace(
     /vec4 texel = (.*?);/,
@@ -515,9 +529,9 @@ vec3 as=vec3(.006,.013,.015)*(.5+gr)+vec3(.05,.085,.075)*pool*(.35+.65*gr)*lp;ve
     'varying vec3 q;varying vec3 nn;varying vec3 e;varying float z;uniform float H;void main(){q=position;vec3 p=position;p.y*=H;q.y=p.y;nn=normal;vec4 w=modelViewMatrix*vec4(p,1.);z=-w.z;gl_Position=projectionMatrix*w;}';
   const colF =
     nz +
-    `varying vec3 q;varying vec3 nn;varying float z;uniform float H,tm,hot,on;uniform vec3 c;void main(){vec2 s=abs(nn.y)>.5?q.xz:vec2(abs(nn.x)>.5?q.z:q.x,0.);float ed=smoothstep(.13,.2,abs(s.x));float top=exp(-(H-q.y)*3.2);
+    paint(`varying vec3 q;varying vec3 nn;varying float z;uniform float H,tm,hot,on;uniform vec3 c;void main(){vec2 s=abs(nn.y)>.5?q.xz:vec2(abs(nn.x)>.5?q.z:q.x,0.);float ed=smoothstep(.13,.2,abs(s.x));float top=exp(-(H-q.y)*3.2);
 float cell=floor(q.y*7.-tm*1.6);float row=fract(q.y*7.-tm*1.6);float msg=step(.28,row)*step(row,.72)*step(abs(s.x),.05+.1*h3(vec3(cell,hot,q.x*0.+3.)))*step(.35,h3(vec3(cell,7.,2.)));
-float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor=vec4(c*k*mix(.75,1.25,hot)*on,mix(.55,.95,clamp(k,0.,1.))*on);}`;
+float lit=abs(nn.y)>.5?1.05:abs(nn.x)>.5?.34:.6;float up=q.y/max(H,.1);vec3 o=c*lit*(.10+.34*up)*(.86+.28*n3(q*vec3(9.,4.,9.)));o+=c*smoothstep(.185,.205,max(abs(s.x),abs(s.y)))*.22*(.3+up);o+=mix(c,LAMP(1.),.5)*msg*(1.-step(.5,abs(nn.y)))*mix(.16,.9,hot);if(hot>.5)o*=1.45;gl_FragColor=vec4(o*on,on);}`);
   const bars = HR.map((_, j) => {
     const h = (22 + j) % 24,
       hot = h >= 19 && h <= 21 ? 1 : 0,
@@ -530,7 +544,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
             tm: { value: 0 },
             hot: { value: hot },
             on: { value: 1 },
-            c: { value: new THREE.Color(hot ? '#ff8a1f' : '#1fae8a') },
+            c: { value: new THREE.Color(hot ? LOOK.accent : LOOK.stone) },
           },
           vertexShader: colV,
           fragmentShader: colF,
@@ -568,7 +582,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
     const j = (h + 2) % 24,
       m = new THREE.Mesh(
         new THREE.PlaneGeometry(2.4, 0.375).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ map: txt(t, '#d9f5ec'), transparent: true, depthWrite: false, fog: false }),
+        new THREE.MeshBasicMaterial({ map: txt(t, LOOK.lamp), transparent: true, depthWrite: false, fog: false }),
       );
     m.position.copy(at(th(j), RR - 0.85, 0.02));
     m.renderOrder = 3;
@@ -578,7 +592,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
   const rings = [RR - 0.42, RR + 0.42].map((R) => {
     const m = new THREE.Mesh(
       new THREE.RingGeometry(R - 0.012, R + 0.012, 160).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#3fcf8e', transparent: true, depthWrite: false, fog: false }),
+      new THREE.MeshBasicMaterial({ color: LOOK.stone, transparent: true, depthWrite: false, fog: false }),
     );
     m.position.set(CX, 0.03, CZ);
     S.add(m);
@@ -594,7 +608,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
       return m;
     },
     tag1 = tag('7 to 10 pm'),
-    tag2 = tag('5 March');
+    tag2 = tag('21 March');
   tag2.center.set(0.66, 0.5);
   // mood ribbon
   const mood = (u) => 3.15 + 0.42 * Math.sin(u * 11) + u * 0.9 - 2.15 * Math.exp(-(((u - 0.52) / 0.075) ** 2)),
@@ -647,7 +661,9 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
         'varying vec2 w;uniform float tm;void main(){w=uv;vec3 p=position;p.y+=sin(uv.x*26.-tm*2.2)*.035;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
       fragmentShader:
         nz +
-        'varying vec2 w;uniform float g,tm,on;void main(){if(w.x>g)discard;float dq=(w.x-.52)/.07;float d=exp(-dq*dq);vec3 c=mix(vec3(.05,.62,.42),vec3(1.,.36,.03),d);float ln=0.;for(int i=0;i<5;i++){float f=float(i);float y=.12+.19*f+.05*sin(w.x*(20.+f*7.)+f*2.-tm);ln+=smoothstep(.045,0.,abs(w.y-y))*(.35+.65*smoothstep(.35,.75,n3(vec3(w.x*24.-tm*(1.4+f*.3),f*5.,1.))));}float hd=exp(-max(g-w.x,0.)*42.)*step(g,.995);float ed=smoothstep(.06,0.,min(w.y,1.-w.y));float k=.22+ln*.85+ed*.9+hd*2.5;gl_FragColor=vec4(c*k,clamp(.35+k*.5,0.,1.)*on);}',
+        paint(
+          'varying vec2 w;uniform float g,tm,on;void main(){if(w.x>g)discard;float dq=(w.x-.52)/.07;float d=exp(-dq*dq);vec3 c=mix(STONE(1.1),ACC(1.),d);float ln=0.;for(int i=0;i<5;i++){float f=float(i);float y=.12+.19*f+.05*sin(w.x*(20.+f*7.)+f*2.-tm);ln+=smoothstep(.045,0.,abs(w.y-y))*(.35+.65*smoothstep(.35,.75,n3(vec3(w.x*24.-tm*(1.4+f*.3),f*5.,1.))));}float hd=exp(-max(g-w.x,0.)*42.)*step(g,.995);float ed=smoothstep(.06,0.,min(w.y,1.-w.y));float k=.22+ln*.85+ed*.9+hd*2.5;gl_FragColor=vec4(c*k,clamp(.35+k*.5,0.,1.)*on);}',
+        ),
     }),
   );
   ribbon.frustumCulled = false;
@@ -686,8 +702,9 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
           uniforms: { g: { value: 0 }, tm: { value: 0 }, s: { value: i * 3.1 } },
           vertexShader:
             'varying vec2 w;void main(){w=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader:
-            'varying vec2 w;uniform float g,tm,s;void main(){if(w.x>g)discard;float a=pow(fract(w.x*3.-tm*.7+s),7.),b=pow(fract(-w.x*3.-tm*.55+s),7.);gl_FragColor=vec4(vec3(.09,.05,.02)+vec3(1.,.5,.12)*a*2.4+vec3(.15,.9,.6)*b*1.8+vec3(2.)*exp(-max(g-w.x,0.)*50.)*step(g,.99),1.);}',
+          fragmentShader: paint(
+            'varying vec2 w;uniform float g,tm,s;void main(){if(w.x>g)discard;float a=pow(fract(w.x*3.-tm*.7+s),7.),b=pow(fract(-w.x*3.-tm*.55+s),7.);gl_FragColor=vec4(AIR(.08)+ACC(1.)*a*1.6+STONE(1.)*b*1.6+vec3(2.)*exp(-max(g-w.x,0.)*50.)*step(g,.99),1.);}',
+          ),
         }),
       );
     m.renderOrder = 6;
@@ -988,7 +1005,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
       const m = A.man.position,
         o = 1 - 0.55 * ss(wk * 1.3);
       lamp.position.set(m.x - 1.5, 3.3, m.z + 1.1);
-      lamp.intensity = 20 * o;
+      lamp.intensity = 46 * o;
       lamp2.position.set(m.x + 1.5, 2.7, m.z + 0.5);
       lamp2.intensity = 9 * o;
     }
@@ -1010,7 +1027,7 @@ float k=.10+.16*q.y/max(H,.1)+ed*.5+top*1.1+msg*.5;if(nn.y>.5)k=1.5;gl_FragColor
     rain.light.b.value.copy(h);
     rain.light.on.value = on;
     rain.light.lamp.value.copy(lamp.position);
-    rain.light.lampOn.value = lamp.intensity / 20;
+    rain.light.lampOn.value = lamp.intensity / 46;
     rain.ahead.copy(cam.getWorldDirection(v())).setY(0).normalize().multiplyScalar(6.5).add(cam.position);
     trail.visible = p < 1.95;
     trail.glow.man.value.copy(A.man.position);

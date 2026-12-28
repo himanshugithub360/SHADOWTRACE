@@ -4,9 +4,11 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 
 from .. import settings
-from ..chat_parser import ChatFileError, parse
+from ..chat_parser import ChatFileError, ChooseConversation, parse
 from ..engine import config, utils
 from ..selection import CurrentChat, participants
 from ..serialize import clean
@@ -33,16 +35,22 @@ def describe(chat: Chat) -> dict:
     }
 
 
-@router.post("", status_code=201, summary="Upload a WhatsApp export (.txt or .zip)")
+@router.post("", status_code=201, summary="Upload a chat from WhatsApp or another app")
 def upload_chat(
     file: Annotated[UploadFile, File()],
     date_order: Annotated[Literal["auto", "dmy", "mdy", "ymd"], Form()] = "auto",
-) -> dict:
+    timezone: Annotated[str, Form(max_length=64)] = "UTC",
+    conversation: Annotated[str | None, Form(max_length=8)] = None,
+):
+    """A file with several conversations in it answers 200 with `choose`, a list to pick from.
+    Nothing is kept then: send the file again with that conversation's `key`."""
     raw = file.file.read(settings.MAX_UPLOAD_BYTES + 1)
     if len(raw) > settings.MAX_UPLOAD_BYTES:
         raise HTTPException(413, f"This file is larger than {settings.MAX_UPLOAD_BYTES // 1024 // 1024} MB.")
     try:
-        parsed = parse(raw, date_order)
+        parsed = parse(raw, date_order, timezone, conversation)
+    except ChooseConversation as exc:
+        return JSONResponse(jsonable_encoder({"choose": exc.options}))
     except ChatFileError as exc:
         raise HTTPException(422, str(exc)) from exc
     try:
