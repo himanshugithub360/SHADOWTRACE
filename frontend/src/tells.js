@@ -73,13 +73,19 @@ export function setUpTells({ lenis }) {
     if (narrow.matches && Math.abs(moved) > 1) lenis.scrollTo(window.scrollY + moved, { immediate: true, force: true });
   };
   let wait = 0;
+  let aimed = -1;
   buttons.forEach((b, i) => {
     b.addEventListener('click', () => (clearTimeout(wait), choose(i)));
-    // pointing is enough with a mouse, but not when it only passes by
-    b.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && !narrow.matches) wait = setTimeout(() => choose(i), 90);
+    // pointing is enough with a mouse, but not when it only passes by, or when the page moves under it
+    b.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || narrow.matches || aimed === i || !(e.movementX || e.movementY)) return;
+      aimed = i;
+      wait = setTimeout(() => choose(i), 90);
     });
-    b.addEventListener('pointerleave', () => clearTimeout(wait));
+    b.addEventListener('pointerleave', () => {
+      clearTimeout(wait);
+      aimed = -1;
+    });
   });
   narrow.addEventListener('change', place);
   choose(0);

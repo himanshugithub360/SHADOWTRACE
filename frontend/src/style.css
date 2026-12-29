@@ -2409,47 +2409,70 @@ h3 {
   position: relative;
 }
 .foot-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: clamp(30px, 5vw, 90px);
 }
 .tagline {
-  max-width: 9em;
-  font-size: clamp(38px, 4.9vw, 76px);
+  max-width: 7em;
+  font-size: clamp(44px, 6.6vw, 112px);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  letter-spacing: -0.05em;
+  line-height: 0.96;
   text-wrap: balance;
 }
-.foot nav {
-  display: flex;
-  gap: clamp(26px, 6vw, 100px);
-  white-space: nowrap;
+.traces {
+  min-height: clamp(300px, 27vw, 460px);
 }
-.foot ul {
+.name {
+  --lines: 1;
+  margin: clamp(56px, 6vw, 100px) 0 clamp(56px, 6vw, 100px);
+  aspect-ratio: 9.1;
+  pointer-events: none;
+}
+.foot-links {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 44px 30px;
+  padding: 34px 0 clamp(44px, 5vw, 76px);
+  border-top: 1px solid #ffffff24;
+}
+.foot-links h2 {
+  margin-bottom: 12px;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  color: var(--ivory);
+}
+.foot-links ul {
   list-style: none;
 }
-.foot nav a,
-.foot nav button {
-  display: block;
+.foot-links :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-height: 44px;
-  padding: 8px 0;
+  padding: 6px 0;
   border: 0;
   background: none;
   text-align: left;
   text-decoration: underline transparent;
   text-underline-offset: 6px;
-  transition: text-decoration-color 0.2s;
+  transition:
+    text-decoration-color 0.2s,
+    translate 0.25s;
 }
-.foot nav a:hover,
-.foot nav button:hover {
-  text-decoration-color: var(--ivory);
+.foot-links svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
-.name {
-  --lines: 1;
-  margin: clamp(70px, 9vw, 150px) 0 clamp(50px, 5vw, 84px);
-  aspect-ratio: 9.1;
-  pointer-events: none;
+@media (hover: hover) {
+  .foot-links :is(a, button):hover {
+    text-decoration-color: var(--ivory);
+    translate: 5px 0;
+  }
 }
 .foot-end {
   display: flex;
@@ -2827,8 +2850,14 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
   .foot-top {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 44px;
+  }
+  .traces {
+    min-height: 320px;
+  }
+  .foot-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .name {
     --lines: 2;

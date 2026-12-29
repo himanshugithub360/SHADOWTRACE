@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export function setUpFrame({ lenis, jump }) {
   // ---- top bar
   const bar = document.querySelector('.nav');
-  for (const a of bar.querySelectorAll('[data-pick]')) a.prepend(logo(a.dataset.pick));
+  for (const a of document.querySelectorAll('.nav [data-pick], .foot [data-pick]')) a.prepend(logo(a.dataset.pick));
   const tabs = [...bar.querySelectorAll('.tabs > li')];
   const onScroll = () => bar.classList.toggle('moved', window.scrollY > 40);
   addEventListener('scroll', onScroll, { passive: true });
@@ -92,7 +92,7 @@ export function setUpFrame({ lenis, jump }) {
   });
 
   // ---- links that do more than scroll: a scene of the story, or one chat app in the guide
-  for (const el of [bar, menu])
+  for (const el of [bar, menu, document.querySelector('.foot')])
     el.addEventListener('click', (e) => {
       const link = e.target.closest('a, [data-sample], [data-upload]');
       if (!link) return;
@@ -109,10 +109,23 @@ export function setUpFrame({ lenis, jump }) {
   setUpGround();
 }
 
+// text, time, place from left and from top (0 to 1), written by the other one, also on small screens
+const MESSAGES = [
+  ['How was your day?', '22:31', 0.18, 0, true, true],
+  ['fine', '23:34', 0.86, 0.13, false, true],
+  ['Did something happen?', '20:33', 0.98, 0.4, true],
+  ['busy', '21:31', 0.3, 0.36, false, true],
+  ['Shall we call tonight?', '22:16', 0, 0.64, true],
+  ['maybe another time', '23:30', 0.84, 0.72, false, true],
+  ['Did I do something wrong?', '21:17', 0.24, 1, true, true],
+  ['whatever', '23:03', 0.97, 1, false],
+];
+
 function setUpGround() {
   const foot = document.querySelector('.foot');
   const space = foot.querySelector('.name');
   const canvas = foot.querySelector('canvas');
+  const traces = foot.querySelector('.traces'); // the ground where the messages stand
   const pen = canvas.getContext('2d');
   const sheet = () => document.createElement('canvas');
   const dark = sheet(); // the name in the dark
@@ -122,30 +135,37 @@ function setUpGround() {
   const cast = sheet(); // the shadow on the ground, soft: a third of the detail looks the same
   let w = 0;
   let h = 0;
+  let detail = 1; // drawn pixels in one pixel of the page
   let box;
+  let field;
   let seen = false;
   let moved = -9999;
   const light = { x: 0, y: 0 };
   const aim = { x: 0, y: 0 };
 
   const build = () => {
-    const scale = Math.min(devicePixelRatio, 2);
+    detail = Math.min(devicePixelRatio, 2);
     const area = foot.getBoundingClientRect();
     const name = space.getBoundingClientRect();
     if (!area.width) return;
     w = area.width;
-    h = area.height;
+    h = Math.floor(
+      Math.min(foot.querySelector('.foot-links').getBoundingClientRect().top - area.top + 200, area.height),
+    );
+    canvas.style.height = `${h}px`;
     box = {
       x: name.left - area.left,
       y: name.top - area.top,
       w: name.width,
       h: name.height,
     };
+    const ground = traces.getBoundingClientRect();
+    field = { x: ground.left - area.left, y: ground.top - area.top, w: ground.width, h: ground.height };
     for (const c of [canvas, dark, black, lit, beam, cast]) {
-      const detail = c === black || c === cast ? scale / 3 : scale;
-      c.width = Math.round(w * detail);
-      c.height = Math.round(h * detail);
-      c.getContext('2d').setTransform(detail, 0, 0, detail, 0, 0);
+      const d = c === black || c === cast ? detail / 3 : detail;
+      c.width = Math.round(w * d);
+      c.height = Math.round(h * d);
+      c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
     }
     const lines =
       getComputedStyle(space).getPropertyValue('--lines').trim() === '2' ? ['SHADOW', 'TRACE'] : ['SHADOWTRACE'];
@@ -190,6 +210,33 @@ function setUpGround() {
       }
       g.stroke();
     }
+    // messages stand on the ground: hardly there in the dark, readable in the light
+    const small = field.w < 480;
+    const size = small ? 16 : Math.min(Math.max(field.w / 34, 17), 25);
+    for (const [text, time, x, y, mine] of small ? MESSAGES.filter((m) => m[5]) : MESSAGES) {
+      const font = `500 ${size}px 'Instrument Sans Variable', sans-serif`;
+      const late = `500 ${size * 0.76}px 'Instrument Sans Variable', sans-serif`;
+      g.font = font;
+      g.letterSpacing = '0px';
+      const wide = g.measureText(text).width;
+      g.font = late;
+      const long = wide + g.measureText(time).width + size * 2.5;
+      const left = field.x + (field.w - long) * x;
+      const top = field.y + (field.h - size * 2.3) * y;
+      for (const [c, fill] of [[dark, '#171d27'], [black, '#010204'], [lit, mine ? '#a9b8cf' : '#e8dfca']]) {
+        const p = c.getContext('2d');
+        p.globalCompositeOperation = 'source-over';
+        p.fillStyle = fill;
+        p.beginPath();
+        p.roundRect(left, top, long, size * 2.3, mine ? [size, 5, size, size] : [5, size, size, size]);
+        p.fill();
+      } // prettier-ignore
+      g.fillStyle = '#141a24';
+      g.font = font;
+      g.fillText(text, left + size, top + size * 1.49);
+      g.font = late;
+      g.fillText(time, left + size * 1.5 + wide, top + size * 1.49);
+    }
     light.x ||= box.x + box.w * 0.3;
     light.y ||= box.y + box.h * 0.3;
     draw();
@@ -220,26 +267,28 @@ function setUpGround() {
     c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = 'source-over';
     pen.drawImage(cast, 0, 0, w, h);
-    // the name: only the strip it stands in
-    const strip = (g, from) => {
-      const y = box.y - 4;
-      const tall = box.h + 8;
-      const detail = from.height / h;
-      g.drawImage(from, 0, y * detail, from.width, tall * detail, 0, y, w, tall);
-    };
-    strip(pen, dark);
+    pen.drawImage(dark, 0, 0, w, h);
+    // the lit copy: only the square the torch reaches, cut on whole pixels, or its edges stay behind as thin lines
+    const snap = (v, max) => Math.round(Math.min(Math.max(v, 0), max) * detail) / detail;
+    const x = snap(light.x - reach, w);
+    const y = snap(light.y - reach, h);
+    const wide = snap(light.x + reach, w) - x;
+    const tall = snap(light.y + reach, h) - y;
+    if (wide <= 0 || tall <= 0) return;
     const g = beam.getContext('2d');
+    const part = (to, from) =>
+      to.drawImage(from, x * detail, y * detail, wide * detail, tall * detail, x, y, wide, tall);
     g.save();
     g.beginPath();
-    g.rect(0, box.y - 4, w, box.h + 8);
+    g.rect(x, y, wide, tall);
     g.clip();
-    g.clearRect(0, 0, w, h);
-    strip(g, lit);
+    g.clearRect(x, y, wide, tall);
+    part(g, lit);
     g.globalCompositeOperation = 'destination-in';
     g.fillStyle = glow(g, [[0, '#000'], [0.45, '#000000e6'], [1, '#0000']]); // prettier-ignore
-    g.fillRect(0, box.y - 4, w, box.h + 8);
+    g.fillRect(x - 9, y - 9, wide + 18, tall + 18);
     g.restore();
-    strip(pen, beam);
+    part(pen, beam);
   };
 
   let last = 0;
@@ -248,10 +297,11 @@ function setUpGround() {
     requestAnimationFrame(loop);
     const dt = last ? Math.min(now - last, 60) : 16;
     last = now;
-    // nobody is moving the torch: it searches along the name by itself
+    // nobody is moving the torch: it searches the ground and the name by itself
     if (now - moved > 1800) {
       aim.x = box.x + box.w * (0.5 - 0.42 * Math.cos(now / 3600));
-      aim.y = box.y + box.h * (0.35 + 0.35 * Math.sin(now / 1900));
+      const high = field.y + field.h * 0.35;
+      aim.y = high + (box.y + box.h * 0.6 - high) * (0.5 + 0.5 * Math.sin(now / 2700));
     }
     const ease = 1 - Math.exp(-dt / (now - moved > 1800 ? 700 : 110));
     light.x += (aim.x - light.x) * ease;
