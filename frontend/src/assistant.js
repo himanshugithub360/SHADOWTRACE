@@ -1,5 +1,6 @@
 // The AI part of the report. Nothing is sent to an AI provider before the visitor agrees.
 import { count, date, h } from './api.js';
+import { pickPerson } from './charts.js';
 import { bubble, choice, live, panel, top, written } from './sections.js';
 
 const NAMES = { gemini: 'Google Gemini', groq: 'Groq', openrouter: 'OpenRouter', mistral: 'Mistral' };
@@ -114,10 +115,10 @@ function sides(ctx, changed) {
   const people = ctx.info.participants;
   if (!people.includes(me)) me = people[0];
   if (!people.includes(other) || other === me) other = people.find((p) => p !== me);
-  const pick = (value, set) => h('select', { onchange: (e) => (set(e.target.value), changed()) }, people.map((p) => h('option', { value: p, selected: p === value }, p))); // prettier-ignore
+  const pick = (value, set, label) => pickPerson(people, value, (p) => (set(p), changed()), label);
   return h('div', { class: 'r-who-two' },
-    h('label', {}, 'I am', pick(me, (v) => { if (v === other) other = me; me = v; })),
-    h('label', {}, 'writing with', pick(other, (v) => { if (v === me) me = other; other = v; }))); // prettier-ignore
+    h('label', {}, 'I am', pick(me, (v) => { if (v === other) other = me; me = v; }, 'I am')),
+    h('label', {}, 'writing with', pick(other, (v) => { if (v === me) me = other; other = v; }, 'Writing with'))); // prettier-ignore
 }
 const HELP = 'The coach is a computer. It can be wrong, and it doesn’t replace a person you trust.';
 

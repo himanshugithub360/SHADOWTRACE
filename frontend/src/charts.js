@@ -14,9 +14,16 @@ let known = [];
 export const setFaces = (names) => (known = names);
 export const face = (name) => h('span', { class: `r-face-${Math.min(known.indexOf(name) >>> 0, 4)} r-badge`, 'aria-hidden': 'true' }, ((/ (\S)$/.exec(name) ?? name.match(/([\p{L}\p{N}])/u))?.[1] ?? '?').toUpperCase()); // prettier-ignore
 
+// a person to choose from a list, with their face in front
+export const pickPerson = (people, value, choose, label) => {
+  const el = h('select', { 'aria-label': label, onchange: (e) => choose(e.target.value) }, people.map((p) => h('option', { value: p }, p))); // prettier-ignore
+  el.value = value;
+  return h('span', { class: 'r-pick' }, face(value), el);
+};
+
 // ---- one tooltip for every chart: the value first, then what it is
 const tip = h('div', { class: 'r-tip', role: 'status', hidden: true });
-const showTip = (x, y, [value, label]) => {
+export const showTip = (x, y, [value, label]) => {
   if (!tip.isConnected) document.body.append(tip);
   tip.replaceChildren(h('b', {}, value), h('span', {}, label));
   tip.hidden = false;

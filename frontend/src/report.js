@@ -3,14 +3,15 @@ import '@fontsource-variable/instrument-sans';
 import './style.css';
 import './report.css';
 import { Gone, call, count, date, h, hourName, saved } from './api.js';
-import { face, hideTip, setFaces } from './charts.js';
+import { hideTip, setFaces } from './charts.js';
+import { card, deck } from './deck.js';
 import { GROUPS, SECTIONS } from './sections.js';
 import { story } from './story.js';
 
 const $ = (q) => document.querySelector(q);
 const page = $('.r-page');
 const nav = $('.r-nav');
-const strip = $('.r-filters');
+const strip = $('.r-deck');
 const subs = $('.r-subs');
 const STORY = 'shadowtrace-story'; // the chat whose story has been seen in this tab
 const dialog = $('.r-dialog');
@@ -53,7 +54,7 @@ const ctx = {
   get: (path, extra, method) => remember(kept, `/${path}${query(extra)}`, { method, signal: job.signal }),
   whole: (path, extra, method) => remember(whole, `/${path}${query(extra, EMPTY)}`, { method }),
   get name() {
-    return info.filename.replace(/\.(txt|zip|json|csv)$/i, '');
+    return info.filename.replace(/\.(txt|zip|json|csv)$/i, '').replace(/^WhatsApp Chat (with|-) (?=\S)/i, '');
   },
   post: (path, body, extra) =>
     ask(`/${path}${query(extra)}`, {
@@ -160,11 +161,9 @@ async function open({ focus = true, stay = false } = {}) {
   }
   const near = SECTIONS.filter((x) => x.group === section.group);
   subs.hidden = near.length < 2 || !section.group;
-  subs.replaceChildren(
-    ...near.map((x) => h('a', { href: `#${x.id}`, 'aria-current': x === section && 'page' }, x.name)),
-  );
+  subs.replaceChildren(...near.map((x) => card(x, x === section)));
   const tab = subs.querySelector('[aria-current]');
-  if (tab) subs.scrollLeft = tab.offsetLeft - subs.offsetLeft - 24;
+  if (tab) subs.scrollLeft = tab.offsetLeft - 24;
   document.title = `${section.name} · ShadowTrace`;
   const wait = h('div', { class: 'r-wait', role: 'status', 'aria-label': 'Looking for clues' }, h('i'), h('i'), h('i'), h('i')); // prettier-ignore
   const slow = setTimeout(() => mine === turn && page.replaceChildren(wait), stay ? 500 : 120);
@@ -201,22 +200,8 @@ const chips = () => {
     chip(`${hourName(filters.hour_from)} to ${hourName(filters.hour_to + 1)}`, { hour_from: 0, hour_to: 23 });
   return list;
 };
-function drawFilters() {
-  // a few people get buttons, a crowd gets a list
-  const few = info.participants.length < 5;
-  const pick = (p, text) => h('button', { 'aria-pressed': String(filters.person === p), title: text, onclick: () => apply({ person: p }) }, p && face(p), h('span', {}, text)); // prettier-ignore
-  const people = few ? h('div', { class: 'r-choice r-who', role: 'group', 'aria-label': 'Person' }, pick('', 'Everyone'), info.participants.length > 1 && info.participants.map((p) => pick(p, p))) : h('select', { 'aria-label': 'Person', onchange: (e) => apply({ person: e.target.value }) }, h('option', { value: '' }, 'Everyone'), info.participants.map((p) => h('option', { value: p }, p))); // prettier-ignore
-  if (!few) people.value = filters.person;
-  const on = chips();
-  strip.hidden = false;
-  strip.replaceChildren(
-    few ? people : h('label', { class: 'r-select' }, h('span', {}, 'Looking at'), people),
-    h('button', { class: 'btn ghost compact', onclick: openFilters }, 'Dates and hours'),
-    ...on.map(([text, change]) => h('button', { class: 'r-chip', 'aria-label': `Remove filter: ${text}`, onclick: () => apply(change) }, text, h('span', { 'aria-hidden': 'true' }, '×'))), // prettier-ignore
-    on.length || filters.person ? h('button', { class: 'link', onclick: () => apply({ ...EMPTY }) }, 'Reset') : '',
-    h('a', { class: 'btn ghost compact r-get', href: '#download' }, 'Download'),
-  );
-}
+let top; // the strip with the people and the timeline
+const drawFilters = () => top.update(filters);
 function openFilters() {
   const next = structuredClone(filters);
   const pills = (key, options) =>
@@ -300,13 +285,18 @@ async function start() {
     return page.replaceChildren(failed(error, start));
   }
   // people are listed, and get their colours, by how much they write
-  const ranked = await ctx.whole('people').then((p) => [...p.participants].sort((a, b) => b.messages - a.messages).map((x) => x.name), () => []); // prettier-ignore
-  info.participants = [...new Set([...ranked, ...info.participants])];
+  const ranked = await ctx.whole('people').then((p) => [...p.participants].sort((a, b) => b.messages - a.messages), () => []); // prettier-ignore
+  const names = ranked.map((x) => x.name);
+  info.participants = [...new Set([...names, ...info.participants])];
   setFaces(info.participants);
-  $('.r-chat b').textContent = ctx.name;
-  $('.r-chat span').textContent = `${count(info.message_count, 'message')}, ${date(info.first_date)} to ${date(info.last_date)}`; // prettier-ignore
+  const people = info.participants.map((name) => ranked.find((x) => x.name === name) ?? { name, messages: 0 });
+  top = deck(strip, { name: ctx.name, info, people, apply, reset: () => apply({ ...EMPTY }), chips, openFilters, dialog }); // prettier-ignore
   nav.replaceChildren(...GROUPS.map((g) => h('a', { href: `#${SECTIONS.find((x) => x.group === g).id}` }, g)));
   drawFilters();
+  ctx.whole('overview').then(
+    (o) => top.timeline(o.daily),
+    () => {},
+  ); // without it the dates are still in the window
   addEventListener('hashchange', () => open());
   open({ focus: false });
 }

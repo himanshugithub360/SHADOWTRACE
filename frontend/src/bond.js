@@ -1,6 +1,6 @@
 // The Relationship pages: how two people treat each other. The backend counts everything, no AI is used.
 import { count, date, h, minutes, num } from './api.js';
-import { bars, face, line } from './charts.js';
+import { bars, face, line, pickPerson } from './charts.js';
 import { bubble, grid, none, panel, some, top, versus } from './sections.js';
 
 let pair = null; // [first, second] once somebody chose
@@ -16,18 +16,15 @@ const page = (draw) => async (ctx) => {
   const r = await ask(ctx);
   const [a, b] = r.people;
   const people = ctx.info.participants;
-  const pick = (name, i) => {
-    const el = h('select', { 'aria-label': name, onchange: (e) => {
+  const pick = (name, i) =>
+    pickPerson(people, r.people[i], (p) => {
       const next = [...r.people];
-      if (next[1 - i] === e.target.value) next[1 - i] = next[i];
-      next[i] = e.target.value;
+      if (next[1 - i] === p) next[1 - i] = next[i];
+      next[i] = p;
       pair = next;
       ctx.go(location.hash.slice(1));
-    } }, people.map((p) => h('option', { value: p }, p))); // prettier-ignore
-    el.value = r.people[i];
-    return el;
-  };
-  const who = people.length > 2 && h('div', { class: 'r-who-two' }, h('span', {}, 'Looking at'), pick('First person', 0), h('span', {}, 'and'), pick('Second person', 1)); // prettier-ignore
+    }, name); // prettier-ignore
+  const who = people.length > 2 && h('div', { class: 'r-who-two' }, h('span', {}, 'Between'), pick('First person', 0), h('span', {}, 'and'), pick('Second person', 1)); // prettier-ignore
   if (!r.enough)
     return [top('Too few messages between these two.', `${a} and ${b} each need at least ${r.needed} text messages here. Choose other people or a longer period.`), who]; // prettier-ignore
   const [head, ...rest] = draw(ctx, r, a, b);
