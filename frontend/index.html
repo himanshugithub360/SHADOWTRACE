@@ -56,12 +56,13 @@
               <li><a href="#how" data-pick="google">Google Chat analysis</a></li>
             </ul>
           </li>
-          <li data-part=".privacy, .asked">
+          <li data-part=".privacy, .compare, .asked">
             <button aria-expanded="false" aria-controls="m-resources">Resources</button>
             <ul class="drop-list" id="m-resources">
               <li><a href="#how">How to get your chat</a></li>
               <li><button data-sample>Try a sample chat</button></li>
               <li><a href="#privacy">Your privacy</a></li>
+              <li><a href="#compare">How we compare</a></li>
               <li><a href="#questions">Questions and answers</a></li>
             </ul>
           </li>
@@ -352,6 +353,33 @@
         </dl>
       </section>
 
+      <section class="compare" id="compare">
+        <h2>Why ask ShadowTrace?</h2>
+        <div class="versus">
+          <div class="both">
+            <div class="others">
+              <h3>Others</h3>
+              <ul></ul>
+              <small></small>
+            </div>
+            <div class="ours">
+              <h3>
+                <svg viewBox="8 6 48 48" aria-hidden="true">
+                  <path d="M14 40L40 12a14 14 0 0 1 12 20z" fill="#8b95a3" />
+                  <circle cx="43" cy="22" r="13" fill="#e8dfca" />
+                  <path d="M8 46l8-8 6 6-8 8z" fill="#c3cad4" /></svg
+                >ShadowTrace
+              </h3>
+              <ul></ul>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn main" data-upload>Upload a chat</button>
+          <button class="btn ghost" data-sample>Try a sample chat</button>
+        </div>
+      </section>
+
       <section class="pricing" id="pricing">
         <h2>One clear answer beats another sleepless night.</h2>
         <p>Look first. Pay when you want the whole story.</p>
@@ -452,6 +480,7 @@
           <h2>Good to know</h2>
           <ul>
             <li><a href="#how">How to get your chat</a></li>
+            <li><a href="#compare">How we compare</a></li>
             <li><a href="#pricing">Pricing</a></li>
             <li><a href="#privacy">Your privacy</a></li>
             <li><a href="#questions">Questions and answers</a></li>

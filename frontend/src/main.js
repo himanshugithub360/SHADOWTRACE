@@ -2,6 +2,7 @@ import '@fontsource-variable/instrument-sans';
 import 'lenis/dist/lenis.css';
 import './style.css';
 import Lenis from 'lenis';
+import { setUpCompare } from './compare.js';
 import { setUpEvidence } from './evidence.js';
 import { setUpFrame } from './frame.js';
 import { setUpSell } from './sell.js';
@@ -84,6 +85,7 @@ if (location.hash === '#upload') {
 // screens scrolled at which each scene is at its best
 const BEST = { clock: 5, mood: 7.4, report: 13.2 };
 const jump = (scene) => lenis.scrollTo(storyTop + BEST[scene] * size.h, { duration: 1.6 });
+setUpCompare();
 setUpFrame({ lenis, jump });
 setUpSell({ lenis, openUpload, openTell: setUpTells({ lenis }) });
 setUpEvidence();
