@@ -1,45 +1,110 @@
 // The top bar, the phone menu and the footer, where a torch throws the shadow of the name across the ground.
+import { logo } from './logos.js';
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function setUpFrame({ lenis, story }) {
+export function setUpFrame({ lenis, jump }) {
   // ---- top bar
   const bar = document.querySelector('.nav');
-  const links = [...bar.querySelectorAll('nav a')];
-  let ends = 0;
-  const measure = () => (ends = story.offsetTop + story.offsetHeight - 80);
-  const onScroll = () => {
-    const y = window.scrollY;
-    bar.classList.toggle('moved', y > 40);
-    bar.classList.toggle('solid', y > ends);
-  };
-  new ResizeObserver(() => (measure(), onScroll())).observe(document.body);
+  for (const a of bar.querySelectorAll('[data-pick]')) a.prepend(logo(a.dataset.pick));
+  const tabs = [...bar.querySelectorAll('.tabs > li')];
+  const onScroll = () => bar.classList.toggle('moved', window.scrollY > 40);
   addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // footprints stay under the part of the page you are in
   const here = new IntersectionObserver(
     (seen) => {
-      for (const { target, isIntersecting } of seen) {
-        const link = links.find((a) => a.hash === `#${target.id}`);
-        if (isIntersecting) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      }
+      for (const { target, isIntersecting } of seen)
+        tabs.find((li) => target.matches(li.dataset.part)).classList.toggle('here', isIntersecting);
     },
     { rootMargin: '-45% 0px -54%' },
   );
-  for (const a of links) here.observe(document.querySelector(a.hash));
+  for (const li of tabs) for (const part of document.querySelectorAll(li.dataset.part)) here.observe(part);
 
-  // ---- phone menu
+  // ---- lists under the bar: they open on a click, or when a mouse points at them
+  let open = null;
+  let wait = 0;
+  const show = (li) => {
+    clearTimeout(wait);
+    if (li === open) return;
+    for (const x of [open, li]) {
+      x?.classList.toggle('open', x === li);
+      x?.querySelector('button').setAttribute('aria-expanded', x === li);
+    }
+    open = li;
+  };
+  for (const li of tabs) {
+    const button = li.querySelector(':scope > button');
+    let pointed = 0; // when the mouse opened it, so that the click that follows doesn't close it again
+    li.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (button && open !== li) pointed = performance.now();
+      show(button ? li : null);
+    });
+    li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') wait = setTimeout(() => show(null), 180);
+    });
+    button?.addEventListener('click', () => show(open === li && performance.now() - pointed > 500 ? null : li));
+  }
+  bar.addEventListener('focusout', (e) => open && e.relatedTarget && !open.contains(e.relatedTarget) && show(null));
+  addEventListener('pointerdown', (e) => open && !open.contains(e.target) && show(null));
+  addEventListener('keydown', (e) => {
+    if (!open || !['Escape', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    const button = open.querySelector('button');
+    if (e.key === 'Escape') {
+      if (open.contains(document.activeElement)) button.focus();
+      return show(null);
+    }
+    if (!open.contains(document.activeElement)) return;
+    e.preventDefault();
+    const rows = [...open.querySelectorAll('.drop-list a, .drop-list button')];
+    const at = rows.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+    (rows[at] ?? (at < 0 ? button : rows[0])).focus();
+  });
+
+  // ---- phone menu: the same links, with the lists folded
   const menu = document.querySelector('.menu');
+  menu.querySelector('.menu-top').prepend(bar.querySelector('.brand').cloneNode(true));
+  menu.querySelector('nav').append(
+    ...tabs.map((li) => {
+      const list = li.querySelector('.drop-list');
+      if (!list) return li.querySelector('a').cloneNode(true);
+      const fold = document.createElement('details');
+      fold.name = 'menu'; // only one open at a time
+      const name = document.createElement('summary');
+      name.textContent = li.querySelector('button').textContent;
+      const rows = list.cloneNode(true);
+      rows.removeAttribute('id');
+      fold.append(name, rows);
+      return fold;
+    }),
+  );
   document.querySelector('.open-menu').addEventListener('click', () => {
     menu.showModal();
     lenis.stop();
   });
   menu.addEventListener('close', () => lenis.start());
-  // close before the link scrolls or the upload window opens
+  // close before the link scrolls or the upload window opens; a tap beside the menu closes it too
   menu.addEventListener('click', (e) => {
-    if (!e.target.closest('a, button')) return;
+    if (e.target !== menu && !e.target.closest('a, button')) return;
     menu.close();
     lenis.start();
   });
-  matchMedia('(min-width: 821px)').addEventListener('change', () => menu.open && menu.close());
+
+  // ---- links that do more than scroll: a scene of the story, or one chat app in the guide
+  for (const el of [bar, menu])
+    el.addEventListener('click', (e) => {
+      const link = e.target.closest('a, [data-sample], [data-upload]');
+      if (!link) return;
+      show(null);
+      if (el === menu && 'sample' in link.dataset) bar.querySelector('[data-sample]').click(); // a copy has no action of its own
+      if (link.dataset.pick) document.querySelector(`.how [data-app="${link.dataset.pick}"]`).click();
+      if (!link.dataset.jump) return;
+      e.preventDefault();
+      e.stopPropagation(); // Lenis would follow the link to the top
+      jump(link.dataset.jump);
+    });
+  matchMedia('(min-width: 1001px)').addEventListener('change', () => menu.open && menu.close());
 
   setUpGround();
 }

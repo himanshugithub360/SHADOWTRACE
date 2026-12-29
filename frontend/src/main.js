@@ -4,6 +4,7 @@ import './style.css';
 import Lenis from 'lenis';
 import { setUpEvidence } from './evidence.js';
 import { setUpFrame } from './frame.js';
+import { setUpTells } from './tells.js';
 import { setUpUpload } from './upload.js';
 
 const story = document.querySelector('.story');
@@ -79,7 +80,11 @@ if (location.hash === '#upload') {
   history.replaceState(null, '', '/'); // came from the report for a new chat
   openUpload();
 }
-setUpFrame({ lenis, story });
+// screens scrolled at which each scene is at its best
+const BEST = { clock: 5, mood: 7.4, report: 13.2 };
+const jump = (scene) => lenis.scrollTo(storyTop + BEST[scene] * size.h, { duration: 1.6 });
+setUpFrame({ lenis, jump });
+setUpTells({ lenis });
 setUpEvidence();
 let size = { w: 1, h: 1 };
 let storyTop = 0;

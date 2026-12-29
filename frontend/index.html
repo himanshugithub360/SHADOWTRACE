@@ -30,30 +30,58 @@
         <span><b>SHADOWTRACE</b><small>Every conversation leaves a trace.</small></span>
       </a>
       <nav aria-label="Main">
-        <a href="#answers">What it finds</a>
-        <a href="#how">Chat apps</a>
-        <a href="#privacy">Privacy</a>
+        <ul class="tabs">
+          <li data-part=".story"><a href="#top">Home</a></li>
+          <li data-part=".ask, .wall, .tells">
+            <button aria-expanded="false" aria-controls="m-features">Features</button>
+            <ul class="drop-list" id="m-features">
+              <li><a href="#tells">Everything it finds</a></li>
+              <li><a href="#answers">Who starts, who replies</a></li>
+              <li><a href="#top" data-jump="clock">When you really talk</a></li>
+              <li><a href="#top" data-jump="mood">How the mood moved</a></li>
+              <li><a href="#wall">Every message on one wall</a></li>
+              <li><a href="#top" data-jump="report">Your conversation score</a></li>
+            </ul>
+          </li>
+          <li data-part=".how">
+            <button aria-expanded="false" aria-controls="m-platforms">Platforms</button>
+            <ul class="drop-list" id="m-platforms">
+              <li><a href="#how" data-pick="whatsapp">WhatsApp chat analysis</a></li>
+              <li><a href="#how" data-pick="instagram">Instagram chat analysis</a></li>
+              <li><a href="#how" data-pick="messenger">Messenger chat analysis</a></li>
+              <li><a href="#how" data-pick="snapchat">Snapchat chat analysis</a></li>
+              <li><a href="#how" data-pick="linkedin">LinkedIn chat analysis</a></li>
+              <li><a href="#how" data-pick="telegram">Telegram chat analysis</a></li>
+              <li><a href="#how" data-pick="google">Google Chat analysis</a></li>
+            </ul>
+          </li>
+          <li data-part=".privacy">
+            <button aria-expanded="false" aria-controls="m-resources">Resources</button>
+            <ul class="drop-list" id="m-resources">
+              <li><a href="#how">How to get your chat</a></li>
+              <li><button data-sample>Try a sample chat</button></li>
+              <li><a href="#privacy">Your privacy</a></li>
+              <li><a href="#questions">Questions and answers</a></li>
+            </ul>
+          </li>
+          <li data-part=".pricing"><a href="#pricing">Pricing</a></li>
+        </ul>
       </nav>
       <button class="btn main compact" data-upload>Upload a chat</button>
       <button class="open-menu" aria-label="Open the menu" aria-haspopup="dialog"><i></i><i></i></button>
     </header>
 
-    <dialog class="menu" aria-label="Menu">
-      <button class="close" aria-label="Close the menu">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-        </svg>
-      </button>
-      <nav aria-label="Menu">
-        <a href="#answers">What it finds</a>
-        <a href="#how">Chat apps</a>
-        <a href="#privacy">Privacy</a>
-      </nav>
-      <div class="actions">
-        <button class="btn main" data-upload>Upload a chat</button>
-        <button class="btn ghost" data-sample>Try a sample chat</button>
+    <!-- the phone menu; its links are copied from the bar above -->
+    <dialog class="menu" aria-label="Menu" data-lenis-prevent>
+      <div class="menu-top">
+        <button class="close" aria-label="Close the menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
-      <p>Every conversation leaves a trace.</p>
+      <nav aria-label="Menu"></nav>
+      <button class="btn main" data-upload>Upload a chat</button>
     </dialog>
 
     <main id="top">
@@ -138,7 +166,7 @@
         </div>
       </section>
 
-      <section class="wall">
+      <section class="wall" id="wall">
         <div class="wall-top">
           <h2>875 messages. Each one left a trace.</h2>
           <p>
@@ -164,6 +192,17 @@
           <div class="found" aria-live="polite"></div>
         </div>
         <div class="months" aria-hidden="true"><span>February</span><span>March</span><span>April</span></div>
+      </section>
+
+      <section class="tells" id="tells">
+        <h2>See what your conversations are really telling you</h2>
+        <p>Choose a finding. These are the real results for the made-up sample chat.</p>
+        <div class="board">
+          <ul class="t-list"></ul>
+          <div class="t-card" aria-live="polite"></div>
+          <ul class="t-list"></ul>
+        </div>
+        <button class="btn dark" data-upload>See this for your chat</button>
       </section>
 
       <section class="which">
@@ -243,7 +282,7 @@
             you can delete it yourself at any time.
           </p>
         </div>
-        <div class="faq">
+        <div class="faq" id="questions">
           <details open>
             <summary>Will the others know I exported the chat?</summary>
             <p>No. The app makes the file for you and tells nobody. Please only upload chats you’re part of.</p>
@@ -276,6 +315,20 @@
               Yes. The sample is a made-up chat between three friends, read in exactly the same way as yours would be.
             </p>
           </details>
+        </div>
+      </section>
+
+      <section class="pricing" id="pricing">
+        <h2>Free. All of it.</h2>
+        <div>
+          <p>No plans, no card and no account. Every part of the report is included.</p>
+          <ul>
+            <li>The story and the full report</li>
+            <li>Chats from all seven apps</li>
+            <li>AI questions, if you allow them</li>
+            <li>Downloads as Excel, CSV and PDF</li>
+          </ul>
+          <button class="btn dark" data-upload>Upload a chat</button>
         </div>
       </section>
 
