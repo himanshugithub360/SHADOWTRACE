@@ -178,17 +178,20 @@ export function story(root, ctx, { at = 0, moved, leave, trouble }) {
   const back = h('button', { class: 'btn s-quiet s-step', 'aria-label': 'Previous clue', onclick: () => go(now - 1) });
   back.innerHTML =
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5L6 10l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const next = h('button', { class: 'btn s-main', onclick: () => (now === screens.length - 1 ? leave('overview') : go(now + 1)) }); // prettier-ignore
+  const onward = () => (now === screens.length - 1 ? leave('overview') : go(now + 1)); // the dashboard follows the last clue
+  const next = h('button', { class: 'btn s-main', onclick: onward });
   const all = h('button', {
     class: 'btn s-quiet',
     onclick: () => leave(now === screens.length - 1 ? 'ask' : 'overview'),
   });
   const place = h('span', { class: 's-place' });
-  const foot = h('div', { class: 's-foot', hidden: true }, next, back, all, place);
+  const wrong = !ctx.info.date_order_certain && h('button', { class: 'link s-dates', onclick: ctx.switchDates }, 'Dates look wrong? Switch day and month'); // prettier-ignore
+  const foot = h('div', { class: 's-foot', hidden: true }, next, back, all, place, wrong);
   root.replaceChildren(
     h('div', { class: 's-head' }, h('a', { class: 'brand', href: '/', 'aria-label': 'ShadowTrace home' }, document.querySelector('.r-head .brand svg').cloneNode(true), h('span', {}, h('b', {}, 'SHADOWTRACE'))), h('span', { class: 's-name' }, ctx.name)), // prettier-ignore
     bars,
     stage,
+    h('div', { class: 's-edge', 'aria-hidden': 'true' }, h('i'), h('i')),
     foot,
   );
   root.dataset.tone = 'ivory';
@@ -222,22 +225,49 @@ export function story(root, ctx, { at = 0, moved, leave, trouble }) {
     next.textContent = i === screens.length - 1 ? 'See all the numbers' : 'Next clue';
     all.textContent = i === screens.length - 1 ? 'Ask the detective' : 'All the numbers';
     place.textContent = `Clue ${i + 1} of ${screens.length}`;
+    root.classList.toggle('s-first', i === 0);
+    delete root.dataset.side;
     if (focus) title.focus({ preventScroll: true });
     moved(i);
   }
 
   const key = (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('.r-cols')) return;
-    if (e.key === 'ArrowRight') go(now + 1);
+    if (e.key === 'ArrowRight' && now >= 0) onward();
     if (e.key === 'ArrowLeft') go(now - 1);
   };
+  // the right half of the screen goes on, the left half goes back; what can be used by itself keeps its own click
+  const OWN = 'a, button, summary, input, select, .s-head, .s-foot';
+  let slid = 0; // when a finger last moved the story, so that the same touch doesn't count twice
+  const half = (e) => {
+    if (now < 0 || e.target.closest(OWN)) return '';
+    const side = e.clientX < root.clientWidth / 2 ? 'left' : 'right';
+    return side === 'left' && now === 0 ? '' : side;
+  };
+  let pressed = [0, 0]; // sliding along a chart reads its values and is no click
+  const press = (e) => (pressed = [e.clientX, e.clientY]);
+  const click = (e) => {
+    if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 10) return;
+    if (performance.now() - slid < 400 || !getSelection().isCollapsed) return;
+    const side = half(e);
+    if (side) side === 'left' ? go(now - 1) : onward();
+  };
+  const point = (e) => {
+    if (e.pointerType === 'mouse') root.dataset.side = half(e);
+  };
+  root.addEventListener('pointerdown', press);
+  root.addEventListener('click', click);
+  root.addEventListener('pointermove', point);
   let from = null;
   const down = (e) => (from = e.touches.length === 1 && !e.target.closest('.r-cols') ? [e.touches[0].clientX, e.touches[0].clientY] : null); // prettier-ignore
   const up = (e) => {
     if (!from) return;
     const [x, y] = [e.changedTouches[0].clientX - from[0], e.changedTouches[0].clientY - from[1]];
     from = null;
-    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) go(now + (x < 0 ? 1 : -1));
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) {
+      slid = performance.now();
+      x < 0 ? onward() : go(now - 1);
+    }
   };
   addEventListener('keydown', key);
   root.addEventListener('touchstart', down, { passive: true });
@@ -286,6 +316,10 @@ export function story(root, ctx, { at = 0, moved, leave, trouble }) {
     over = true;
     hideTip();
     removeEventListener('keydown', key);
+    root.removeEventListener('pointerdown', press);
+    root.removeEventListener('click', click);
+    root.removeEventListener('pointermove', point);
+    delete root.dataset.side;
     root.removeEventListener('touchstart', down);
     root.removeEventListener('touchend', up);
     root.hidden = true;

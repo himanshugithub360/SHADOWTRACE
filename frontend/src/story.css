@@ -93,6 +93,58 @@
 .s-bars .on {
   opacity: 0.95;
 }
+/* arrows at the edges: which half of the screen the mouse is on */
+.story[data-side='left'],
+.story[data-side='right'] {
+  cursor: pointer;
+}
+.s-edge i {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border: solid var(--ink);
+  border-width: 3px 3px 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.3s;
+}
+.s-edge i:first-child {
+  left: 20px;
+  rotate: -135deg;
+  translate: 12px 0;
+}
+.s-edge i:last-child {
+  right: 20px;
+  rotate: 45deg;
+  translate: -12px 0;
+}
+.story[data-side='left'] .s-edge i:first-child,
+.story[data-side='right'] .s-edge i:last-child {
+  opacity: 0.8;
+  translate: 0 0;
+}
+.s-first .s-place::after {
+  content: '. Click the right side to go on';
+}
+@media (hover: none) {
+  .s-first .s-place::after {
+    content: '. Tap the right side to go on';
+  }
+}
+.story .s-dates {
+  color: inherit;
+  display: none;
+  flex-basis: 100%;
+  text-align: left;
+}
+.s-first .s-dates {
+  display: block;
+}
 .s-stage {
   flex: 1;
   display: grid;
@@ -539,8 +591,12 @@ button.s-circle:hover {
     width: 48px;
     height: 48px;
   }
-  .s-place {
+  .story:not(.s-first) .s-place {
     display: none;
+  }
+  .s-place {
+    flex-basis: 100%;
+    font-size: 15px;
   }
   .s-screen.end {
     align-content: end;

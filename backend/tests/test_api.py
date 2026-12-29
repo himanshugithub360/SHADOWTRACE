@@ -3,9 +3,11 @@ import io
 import time
 from collections import Counter
 
+import pandas as pd
 import pytest
 
 from app import settings
+from app.chat_parser import parse
 from app.engine import ai_helper, config
 from app.store import store
 
@@ -21,6 +23,29 @@ def test_upload_describes_the_chat(client, chat):
     assert body["participants"] == PEOPLE
     assert body["first_date"] == messages[0][0].date().isoformat()
     assert "token" not in body
+
+
+def test_unsure_dates_can_be_switched(client, upload):
+    text = "\n".join(["03/04/24, 10:15 am - Asha: hello @all", "03/04/24, 10:20 am - Asha added Ben",
+                      "04/04/24, 9:05 pm - Ben: hi: there"])
+    body = upload(text).json()
+    url, auth = f"/api/chats/{body['chat_id']}", {"Authorization": f"Bearer {body['token']}"}
+    assert (body["date_order_certain"], body["first_date"], body["last_date"]) == (False, "2024-04-03", "2024-04-04")
+    client.get(f"{url}/overview", headers=auth)
+    turned = client.post(f"{url}/switch-dates", headers=auth).json()
+    assert (turned["first_date"], turned["last_date"]) == ("2024-03-04", "2024-04-04")
+    # the same as reading the file again in that order
+    expected = parse(text.encode(), "mdy").df
+    kept = store.get(body["chat_id"], body["token"]).parsed.df
+    pd.testing.assert_frame_equal(kept, expected, check_categorical=False, check_dtype=False)
+    days = client.get(f"{url}/overview", headers=auth).json()["daily"]
+    assert days[0]["date"][:10] == "2024-03-04"
+    assert client.post(f"{url}/switch-dates", headers=auth).json()["first_date"] == "2024-04-03"
+
+
+def test_clear_dates_are_not_switched(client, chat):
+    url, auth, _ = chat
+    assert client.post(f"{url}/switch-dates", headers=auth).status_code == 409
 
 
 def test_bad_uploads(upload, monkeypatch):

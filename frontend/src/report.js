@@ -75,6 +75,19 @@ const ctx = {
     if (location.hash === `#${id}`) open();
     else location.hash = id;
   },
+  // 03/04 the other way round: every result changes, so the report starts again
+  switchDates: async (e) => {
+    e.currentTarget.disabled = true;
+    const button = e.currentTarget;
+    try {
+      await ask('/switch-dates', { method: 'POST' });
+      sessionStorage.removeItem(STORY);
+      location.replace('/report.html');
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = error.message;
+    }
+  },
   failed,
 };
 
@@ -238,6 +251,7 @@ function openFilters() {
     } },
       h('h2', { id: 'f-title' }, 'Dates and hours'),
       h('div', { class: 'r-pair' }, day('date_from', 'From'), day('date_to', 'To')),
+      info.date_order_certain ? '' : h('button', { type: 'button', class: 'link', onclick: ctx.switchDates }, 'Dates look wrong? Switch day and month'),
       info.filters.years.length > 1 ? [h('h3', {}, 'Years'), pills('years', info.filters.years)] : '',
       h('h3', {}, 'Months'), pills('months', months),
       h('h3', {}, 'Days'), pills('days', info.filters.days),

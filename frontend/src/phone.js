@@ -181,7 +181,7 @@ const SCREENS = {
     });
     const fact = (name, value) => make('div', 'fact', make('span', '', name), make('b', '', value));
     return site(
-      make('b', 'big', 'First findings'),
+      make('b', 'big', 'The story'),
       make('small', '', 'Busiest from 7 pm to 10 pm'),
       make('div', 'hours', ...bars),
       fact('Starts the most', 'Person A'),

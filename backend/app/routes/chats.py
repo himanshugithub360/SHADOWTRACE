@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
 from .. import settings
-from ..chat_parser import ChatFileError, ChooseConversation, parse
+from ..chat_parser import ChatFileError, ChooseConversation, parse, switch_dates
 from ..engine import config, utils
 from ..selection import CurrentChat, participants
 from ..serialize import clean
@@ -62,6 +62,15 @@ def upload_chat(
 
 @router.get("/{chat_id}", summary="Chat details and the available filters")
 def get_chat(chat: CurrentChat) -> dict:
+    return describe(chat)
+
+
+@router.post("/{chat_id}/switch-dates", summary="Read 03/04 the other way round, when the file doesn't tell")
+def switch_chat_dates(chat: CurrentChat) -> dict:
+    if chat.parsed.date_order_certain:
+        raise HTTPException(409, "The dates in this chat are clear, so there is nothing to switch.")
+    chat.parsed = switch_dates(chat.parsed)
+    chat.cache.clear()
     return describe(chat)
 
 

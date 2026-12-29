@@ -688,6 +688,12 @@ h3 {
     transform: scaleY(0);
   }
 }
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 14px;
+}
 .sheet .axis {
   color: #5b616b;
 }
@@ -2822,75 +2828,6 @@ h3 {
   letter-spacing: -0.02em;
   color: var(--text);
 }
-.share {
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-.share li {
-  display: grid;
-  grid-template-columns: minmax(0, 8em) 1fr 3em;
-  align-items: center;
-  gap: 14px;
-}
-.share span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.share i {
-  height: 20px;
-  border-radius: 5px;
-  width: calc(var(--w) * 100%);
-  background: #5b7196;
-}
-.share .top i,
-.hours .hot {
-  background: var(--ivory);
-}
-.share b {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.hours {
-  height: 130px;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-}
-.hours i {
-  flex: 1;
-  min-height: 3px;
-  height: calc(var(--h) * 100%);
-  border-radius: 4px 4px 0 0;
-  background: #5b7196;
-}
-.axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--soft);
-}
-.facts {
-  margin: 26px 0;
-}
-.facts div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 20px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-.facts dt {
-  color: var(--soft);
-}
-.facts dd {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 /* low screens: everything still in one view */
 @media (min-width: 821px) and (max-height: 800px) {
   .case[data-at='choose'] {
@@ -3202,9 +3139,6 @@ h3 {
   }
 }
 @media (max-width: 420px) {
-  .share li {
-    grid-template-columns: minmax(0, 5.5em) 1fr 2.6em;
-  }
   .scene .btn {
     padding: 14px 20px;
     font-size: 17px;

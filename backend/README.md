@@ -26,6 +26,7 @@ Run the tests with `.venv\Scripts\python -m pytest`.
    Send it again with `conversation` set to the chosen `key`.
 2. Every other request sends `Authorization: Bearer <token>`.
 3. `DELETE /api/chats/{chat_id}` removes the chat and everything computed from it.
+4. When `date_order_certain` is false, `POST /api/chats/{chat_id}/switch-dates` swaps day and month.
 
 | Endpoint, after `/api/chats/{chat_id}` | Returns |
 |---|---|

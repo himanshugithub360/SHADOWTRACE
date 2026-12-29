@@ -210,3 +210,12 @@ def parse(raw: bytes, date_order: str = "auto", timezone: str = "UTC", conversat
     if (df["user"] == "group_notification").all():
         raise ChatFileError("This chat has no messages from people, only WhatsApp notices.")
     return ParsedChat(df, order, certain)
+
+
+def switch_dates(parsed: ParsedChat) -> ParsedChat:
+    """Read 03/04 the other way round. Only for uncertain dates: there every day and month is 12 or less,
+    so each date exists both ways and the file isn't needed again."""
+    df = parsed.df
+    turned = [(when.replace(month=when.day, day=when.month), who, text)
+              for when, who, text in zip(df["date"].dt.to_pydatetime(), df["user"], df["message"])]
+    return ParsedChat(_finish(_table(turned)), "mdy" if parsed.date_order == "dmy" else "dmy", False)
