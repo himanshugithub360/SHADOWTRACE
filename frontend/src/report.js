@@ -2,10 +2,12 @@
 import '@fontsource-variable/instrument-sans';
 import './style.css';
 import './report.css';
+import './glass.css';
 import { Gone, call, count, date, h, hourName, saved } from './api.js';
 import { hideTip, setFaces } from './charts.js';
-import { card, deck } from './deck.js';
+import { ICONS, card, deck, svg } from './deck.js';
 import { lamp } from './lamp.js';
+import { sky } from './sky.js';
 import { GROUPS, SECTIONS } from './sections.js';
 import { story } from './story.js';
 
@@ -15,6 +17,7 @@ const nav = $('.r-nav');
 const strip = $('.r-deck');
 const subs = $('.r-subs');
 const light = lamp($('.l-hang'));
+sky($('.g-sky'), $('.l-hang'));
 const STORY = 'shadowtrace-story'; // the chat whose story has been seen in this tab
 const dialog = $('.r-dialog');
 const chat = saved.get();
@@ -125,12 +128,14 @@ function endStory() {
   stopStory?.();
   stopStory = null;
   document.body.classList.remove('s-on');
+  document.documentElement.dataset.glass = '';
 }
 const inStory = () => /^#story/.test(location.hash) || (location.hash.length < 2 && sessionStorage.getItem(STORY) !== chat.id); // prettier-ignore
 function tell() {
   endStory();
   turn++; // a section still loading must not appear
   document.body.classList.add('s-on');
+  delete document.documentElement.dataset.glass; // the story has its own look
   document.title = `The story · ShadowTrace`;
   window.scrollTo({ top: 0, behavior: 'instant' });
   stopStory = story($('.story'), ctx, {
@@ -294,7 +299,12 @@ async function start() {
   setFaces(info.participants);
   const people = info.participants.map((name) => ranked.find((x) => x.name === name) ?? { name, messages: 0 });
   top = deck(strip, { name: ctx.name, info, people, apply, reset: () => apply({ ...EMPTY }), chips, openFilters, dialog }); // prettier-ignore
-  nav.replaceChildren(...GROUPS.map((g) => h('a', { href: `#${SECTIONS.find((x) => x.group === g).id}` }, g)));
+  nav.replaceChildren(
+    ...GROUPS.map((g) => {
+      const { id } = SECTIONS.find((x) => x.group === g);
+      return h('a', { href: `#${id}` }, svg(ICONS[id]), g);
+    }),
+  );
   drawFilters();
   ctx.whole('overview').then(
     (o) => top.timeline(o.daily),

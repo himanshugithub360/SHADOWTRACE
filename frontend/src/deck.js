@@ -5,7 +5,7 @@ import { face, hideTip, showTip } from './charts.js';
 const DAY = 864e5;
 const day = (t) => new Date(t).toISOString().slice(0, 10);
 const time = (s) => Date.parse(`${s.slice(0, 10)}T00:00:00Z`);
-const svg = (path) => {
+export const svg = (path) => {
   const el = h('span', { class: 'd-icon', 'aria-hidden': 'true' });
   el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
   return el;
@@ -224,7 +224,10 @@ export function deck(root, { name, info, people, apply, reset, chips, openFilter
 }
 
 // ---- the cards that open the sections of one part
-const ICONS = {
+export const ICONS = {
+  overview: '<path d="M4 4h6v9H4zM14 11h6v9h-6zM4 17h6v3H4zM14 4h6v3h-6z"/>',
+  ask: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  speed: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   bond: '<path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
   flags: '<path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/>',
   direction: '<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>',

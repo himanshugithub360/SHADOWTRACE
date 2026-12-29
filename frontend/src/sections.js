@@ -1,6 +1,7 @@
 // What each section of the report shows. Every load() returns the elements of one page.
 import { assistant } from './assistant.js';
-import { bond, brief, direction, flags, humour } from './bond.js';
+import { bond, direction, flags, humour } from './bond.js';
+import { summary } from './summary.js';
 import { busiest, count, date, h, hourName, minutes, num } from './api.js';
 import { bars, calendar, clock, columns, crossTable, each, face, heat, line, parts, table } from './charts.js';
 
@@ -72,19 +73,19 @@ export const live = (ctx, make) => {
   return [box, run];
 };
 export const grid = (...inside) => h('div', { class: 'r-grid' }, inside);
-const facts = (rows) =>
+export const facts = (rows) =>
   h(
     'dl',
     { class: 'r-facts' },
     rows.filter(Boolean).map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v))),
   );
-const FREQ = [['D', 'Day'], ['W', 'Week'], ['M', 'Month']]; // prettier-ignore
-const period = (value, freq) =>
+export const FREQ = [['D', 'Day'], ['W', 'Week'], ['M', 'Month']]; // prettier-ignore
+export const period = (value, freq) =>
   freq === 'M' ? date(value, 'month') : freq === 'W' ? `Week of ${date(value, 'short')}` : date(value);
-const axis = (value, freq) => date(value, freq === 'M' ? 'month' : 'short');
-const span = (start, most) => `${hourName(start)} to ${hourName((start + 3) % 24)}`;
-const whole = (n) => (n >= 1000 ? `${num(n / 1000)}k` : String(n));
-const cut = (text, n) => (text.length > n ? `${text.slice(0, n).trimEnd()}…` : text);
+export const axis = (value, freq) => date(value, freq === 'M' ? 'month' : 'short');
+export const span = (start, most) => `${hourName(start)} to ${hourName((start + 3) % 24)}`;
+export const whole = (n) => (n >= 1000 ? `${num(n / 1000)}k` : String(n));
+export const cut = (text, n) => (text.length > n ? `${text.slice(0, n).trimEnd()}…` : text);
 const everyone = (ctx, what) =>
   ctx.person ? h('p', { class: 'r-note' }, `${what} compares everyone, whichever person is chosen above.`) : '';
 // long lists of people start with the first eight
@@ -115,116 +116,18 @@ export const written = (text) => {
   }
   return out;
 };
-const hoursOf = (activity) => {
+export const hoursOf = (activity) => {
   const hours = Array(24).fill(0);
   for (const x of activity.by_hour) hours[x.hour] = x.messages;
   return hours;
 };
 
-// ---- overview
-const SIGNALS = {
-  positive_ratio: ['Warm messages', 'share with a positive tone'],
-  response_speed: ['Quick replies', 'an hour or more counts as zero'],
-  clean_ratio: ['Kind words', 'messages without insults'],
-  consistency: ['Steady contact', 'days with at least one message'],
-  balance: ['Shared talking', 'how evenly people write'],
-};
-const more = (id, text) => h('a', { class: 'r-go', href: `#${id}` }, text);
-async function overview(ctx) {
-  const [all, people, activity, quality, between] = await Promise.all([ctx.get('overview'), ctx.get('people'), ctx.get('activity'), ctx.get('ai/quality', {}, 'POST'), brief(ctx)]); // prettier-ignore
-  const { totals, kpis } = all;
-  const ranked = [...people.participants].sort((a, b) => b.messages - a.messages);
-  const lead = ranked[0];
-  const own = people.participants.find((p) => p.name === ctx.person);
-  const hours = hoursOf(activity);
-  const [start] = busiest(hours);
-  const peak = hours.indexOf(Math.max(...hours));
-  const title = ctx.person ? `${ctx.person} wrote ${count(totals.messages, 'message')}.` : ranked.length > 1 ? `${lead.name} keeps this chat going.` : `${lead.name} is on the case alone.`; // prettier-ignore
-  const said = ctx.person ? `That is ${Math.round(own?.percent ?? 0)}% of the chat.` : `${num(lead.messages)} of the ${count(totals.messages, 'message')} are theirs.`; // prettier-ignore
-  const signals = Object.entries(SIGNALS).map(([k, [name, why]]) => ({ name, why, value: quality.signals[k] }));
-  const best = signals.reduce((a, b) => (b.value > a.value ? b : a));
-  const weak = signals.reduce((a, b) => (b.value < a.value ? b : a));
-
-  const question = h('input', {
-    maxlength: '2000',
-    required: true,
-    autocomplete: 'off',
-    placeholder: 'Ask about this chat',
-  });
-  question.ariaLabel = 'Your question';
-  const ask = h('form', { class: 'r-quick', onsubmit: (e) => (e.preventDefault(), question.value.trim() && ctx.go('ask', { question: question.value.trim() })) }, question, h('button', { class: 'btn main compact' }, 'Ask')); // prettier-ignore
-
-  const starts = Object.fromEntries(people.conversation_starters.map((x) => [x.user, x.conversations]));
-  const reply = Object.fromEntries(people.average_reply_minutes.map((x) => [x.user, x.minutes]));
-  const who = h('ul', { class: 'r-crew' }, ranked.slice(0, 4).map((p) => h('li', {}, h('button', { class: p.name === ctx.person ? 'on' : '', title: `Follow ${p.name}`, onclick: () => ctx.setPerson(p.name === ctx.person ? '' : p.name) }, face(p.name), h('span', {}, h('b', {}, p.name), h('small', {}, `${Math.round(p.percent)}%, starts ${num(starts[p.name] ?? 0)}${reply[p.name] == null ? '' : `, replies in ${minutes(reply[p.name])}`}`)))))); // prettier-ignore
-  const quick = people.average_reply_minutes.filter((x) => x.minutes != null && (!ctx.person || x.user === ctx.person)).sort((a, b) => a.minutes - b.minutes)[0]; // prettier-ignore
-
-  const day = all.daily.reduce((a, b) => (b.messages > (a?.messages ?? 0) ? b : a), null);
-  const [moment] = live(ctx, async () => {
-    const got = await ctx.get('messages', { on: day.date.slice(0, 10), limit: 3 });
-    return h('ul', { class: 'r-talk' }, got.messages.map((m) => h('li', {}, face(m.user), h('div', {}, h('b', {}, m.user), h('p', {}, cut(m.message, 140)))))); // prettier-ignore
-  });
-  const [feeling] = live(ctx, async () => {
-    const m = await ctx.get('mood', { frequency: 'W' });
-    const rows = m.sentiment_over_time.filter((x) => x.avg_compound != null);
-    const warm = Math.round(m.sentiment.find((x) => x.sentiment === 'Positive')?.percent ?? 0);
-    return [
-      h('p', { class: 'r-big' }, h('b', {}, `${warm}%`), ' warm'),
-      rows.length > 1 && line(rows.map((x) => ({ label: axis(x.period, 'W'), value: x.avg_compound * 100, tip: [`${x.avg_compound > 0 ? '+' : ''}${Math.round(x.avg_compound * 100)}`, period(x.period, 'W')] })), { label: 'Mood week by week', around: true, tall: 170, format: (v) => (v > 0 ? `+${v}` : `${v}`) }), // prettier-ignore
-    ];
-  });
-
-  let freq = all.daily.length > 400 ? 'M' : 'D';
-  const [chart, draw] = live(ctx, async () => {
-    const rows = (await ctx.get('conversations', { frequency: freq })).message_frequency;
-    if (rows.length < 2) return none('All of these messages are from one period.');
-    const best = rows.reduce((a, b) => (b.messages > a.messages ? b : a));
-    return [
-      line(rows.map((r) => ({ label: axis(r.period, freq), value: r.messages, tip: [count(r.messages, 'message'), period(r.period, freq)] })), { label: `Messages over time. The most, ${best.messages}, came in: ${period(best.period, freq)}.`, tall: 280, format: whole }),
-      h('p', { class: 'r-note' }, `The most in one ${{ D: 'day', W: 'week', M: 'month' }[freq]}: ${num(best.messages)}, ${freq === 'W' ? 'in the week' : 'on'} ${period(best.period, freq).replace('Week ', '')}.`.replace(' on ', freq === 'M' ? ' in ' : ' on ')),
-    ];
-  }); // prettier-ignore
-  const [week] = live(ctx, async () => {
-    const talk = await ctx.get('conversations', { frequency: freq });
-    return written(talk.weekly_report.replace(/^\*\*Weekly Report\*\*\s*\(?(.*?) to (.*?)\)?\n/, (m, a, b) => `${date(a)} to ${date(b)}\n`).replace(/\*\*(\d\d?):00\*\*/, (m, x) => `**${hourName(+x)}**`)); // prettier-ignore
-  });
-  return [
-    h('div', { class: 'r-hello' }, top(title, said), ask),
-    h('div', { class: 'r-bento' },
-      panel({ title: 'Conversation score', size: 's4 ivory' },
-        h('p', { class: 'r-score' }, h('b', {}, String(Math.round(quality.score))), 'out of 100'),
-        h('ul', { class: 'r-signals' }, signals.map((x) => h('li', {}, h('span', { title: x.why }, x.name), h('i', { style: { '--w': x.value } }), h('b', {}, `${Math.round(x.value * 100)}`)))),
-        best.value > weak.value && h('p', { class: 'r-note' }, `Strongest: ${best.name.toLowerCase()}. Most to gain: ${weak.name.toLowerCase()}.`)),
-      panel({ title: 'Who writes most', note: ranked.length > 1 ? 'Choose a person to follow them' : '', size: 's4', numbers: [['Person', 'Messages', 'Share'], ranked.map((p) => [p.name, p.messages, `${p.percent}%`])] },
-        who, ranked.length > 4 ? more('people', `See all ${ranked.length} people`) : more('people', 'Compare them')),
-      panel({ title: `Most alive at ${hourName(peak)}`, note: `Busiest from ${span(start)}`, size: 's4 navy' },
-        columns(hours.map((v, i) => ({ value: v, top: [0, 1, 2].some((n) => (start + n) % 24 === i), tip: [count(v, 'message'), `${hourName(i)} to ${hourName(i + 1)}`] })), { label: `Messages by hour, busiest from ${span(start)}`, ends: ['Midnight', 'Noon', '11 pm'], tall: 240 }),
-        more('activity', 'See every hour')),
-      between,
-      day && panel({ title: 'The biggest day', note: `${date(day.date, 'long')}, ${count(day.messages, 'message')}`, size: 's5' }, moment),
-      panel({ title: 'Mood', size: 's4' }, feeling, more('mood', 'See the feelings')),
-      panel({ title: ctx.person ? 'Usually replies in' : 'Quickest to reply', size: 's3' },
-        quick ? [h('p', { class: 'r-score small' }, h('b', {}, minutes(quick.minutes).replace(/ .*/, '')), minutes(quick.minutes).replace(/^\S+ ?/, '')), h('p', { class: 'r-crew one' }, face(quick.user), h('b', {}, quick.user))] : none('No replies to measure.'),
-        more('replies', 'See all replies')),
-      panel({ title: 'The whole chat', size: 'full', controls: choice('Group by', FREQ, freq, (v) => ((freq = v), draw())) },
-        h('dl', { class: 'r-totals' }, [['Messages', totals.messages], ['Words', totals.words], ['Photos and media', totals.media], ['Links', totals.links]].map(([k, v]) => h('div', {}, h('dd', {}, num(v)), h('dt', {}, k)))), chart),
-      panel({ title: 'In detail', size: 's6' }, facts([
-        ['Messages a day', num(kpis.avg_messages_per_day)],
-        ['Words a message', num(kpis.avg_words_per_message)],
-        ['Longest message', count(kpis.longest_message, 'word')],
-        ['Busiest hour', hourRange(kpis.most_active_hour)],
-        ['Busiest day', kpis.most_active_day],
-        ['Messages on the last day', num(kpis.last_day_messages)],
-      ])),
-      panel({ title: 'The last seven days', size: 's6' }, week),
-    ),
-    h('div', { class: 'r-again' }, h('a', { class: 'btn ghost', href: '#story-1' }, 'Watch the story again')),
-  ]; // prettier-ignore
-}
-const hourRange = (text) => {
+export const hourRange = (text) => {
   const m = String(text ?? '').match(/^(\d+)-(\d+)$/);
   return m ? `${hourName(+m[1])} to ${hourName(+m[2])}` : (text ?? 'None');
 };
+
+export const more = (id, text) => h('a', { class: 'r-go', href: `#${id}` }, text);
 
 // ---- activity
 async function activity(ctx) {
@@ -637,7 +540,7 @@ async function download(ctx) {
 
 export const GROUPS = ['Summary', 'Bond', 'People', 'Time', 'Words', 'Ask'];
 export const SECTIONS = [
-  { id: 'overview', group: 'Summary', name: 'Summary', load: overview },
+  { id: 'overview', group: 'Summary', name: 'Summary', load: summary },
   { id: 'bond', group: 'Bond', name: 'Interest and balance', asks: 'Who cares more?', load: bond },
   { id: 'flags', group: 'Bond', name: 'Red and green flags', asks: 'What should you notice?', load: flags },
   { id: 'direction', group: 'Bond', name: 'Direction', asks: 'Closer or further apart?', load: direction },

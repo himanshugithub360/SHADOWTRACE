@@ -204,18 +204,9 @@ export const humour = page((ctx, r, a, b) => {
   ]; // prettier-ignore
 });
 
-// ---- the short version on the summary page
-export async function brief(ctx) {
+// the two people for the Summary, if there is enough to compare
+export async function pairOf(ctx) {
   if (ctx.info.participants.length < 2) return null;
   const r = await ask(ctx).catch(() => null);
-  if (!r?.enough) return null;
-  const [a, b] = r.people;
-  const { red, green } = r.flags;
-  const box = (id, value, text) => h('a', { href: `#${id}` }, h('b', {}, value), h('span', {}, text));
-  return panel({ title: `Between ${a} and ${b}`, note: 'Estimated from how they write', size: 'full navy' },
-    h('div', { class: 'r-between' },
-      box('bond', `${r.interest[a].score} and ${r.interest[b].score}`, 'Interest, out of 100'),
-      box('direction', { closer: 'Closer', steady: 'Steady', apart: 'Apart', unclear: 'Unclear' }[r.direction.verdict], 'Direction'),
-      box('flags', String(red.length), `red ${red.length === 1 ? 'flag' : 'flags'}, ${green.length} green`),
-      box('humour', String(r.humour.score), 'Banter, out of 100'))); // prettier-ignore
+  return r?.enough ? r : null;
 }

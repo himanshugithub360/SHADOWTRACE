@@ -50,7 +50,7 @@ export function lamp(root) {
     const text = dark() ? 'Pull for light' : 'Pull for dark';
     says.textContent = text;
     button.setAttribute('aria-label', dark() ? 'Turn the light on' : 'Turn the light off');
-    document.querySelector('meta[name=theme-color]').content = dark() ? '#0e131b' : '#dfe4eb';
+    document.querySelector('meta[name=theme-color]').content = dark() ? '#0c111a' : '#d3dbe6';
   };
 
   // ---- the cord: a weight on a spring, soft to the sides and stiff downwards
