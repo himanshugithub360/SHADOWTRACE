@@ -33,12 +33,13 @@ Run the tests with `.venv\Scripts\python -m pytest`.
 | `GET /activity` | Hours, weekdays, months, heatmap, calendar, sleep estimate |
 | `GET /people`, `/people/compare?a=&b=` | Shares, engagement, reply speed, comparison |
 | `GET /conversations` | Words, phrases, emoji, websites, replies, weekly report |
+| `GET /relationship?a=&b=` | Interest, balance, compatibility, crush score, humour, tone, hot and cold, direction, red and green flags |
 | `GET /mood`, `/topics`, `/language`, `/safety` | Text analysis |
 | `GET /quick-summary` | Key sentences, without AI |
 | `GET /words/similar?word=&other=` | Words used together, or how close two words are |
 | `GET /messages?q=&pattern=` | Message search, by word or pattern |
 | `GET /wordcloud.png`, `/export?format=csv` | Files (`csv`, `xlsx`, `pdf`) |
-| `POST /ai/ask`, `/ai/search`, `/ai/summary`, ... | AI features |
+| `POST /ai/ask`, `/ai/coach`, `/ai/reply`, `/ai/search`, `/ai/summary`, ... | AI features |
 
 Analysis and AI endpoints accept the same filters: `person`, `years`, `months`,
 `days`, `date_from`, `date_to`, `hour_from`, `hour_to`.

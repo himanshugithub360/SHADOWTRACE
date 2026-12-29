@@ -2,15 +2,19 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from .. import relationship
+from ..coach_prompts import COACH_PROMPT, REPLY_PROMPT
 from ..engine import ai_helper, config
 from ..selection import EVERYONE, CurrentSelection, Selection, require_person
 from ..serialize import clean
 from ..streamlit_stub import use_cache
+from .analysis import pair
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -36,6 +40,21 @@ class SearchQuery(BaseModel):
 class Pair(BaseModel):
     person_a: str
     person_b: str
+
+
+class CoachQuestion(BaseModel):
+    me: str
+    other: str
+    question: str = Field(min_length=1, max_length=2000)
+    history: list[Turn] = Field(default=[], max_length=50)
+
+
+class ReplyWish(BaseModel):
+    me: str
+    other: str
+    message: str = Field(default="", max_length=2000, description="Empty: the other person's last message")
+    goal: str = Field(default="", max_length=500)
+    tone: Literal["warm", "honest", "playful", "calm", "firm"] = "warm"
 
 
 @status_router.get("/status", summary="Is AI set up, and which companies may receive chat text?")
@@ -146,6 +165,41 @@ def friendship(sel: CurrentSelection, body: Pair) -> dict:
     _require_ai()
     with use_cache(sel.chat.cache):
         return {"text": _checked(ai_helper.friendship_analysis(sel.everyone, body.person_a, body.person_b))}
+
+
+COACH_MESSAGES = 80
+
+
+@router.post("/coach", summary="Advice about the conversation between two people")
+def coach(sel: CurrentSelection, body: CoachQuestion) -> dict:
+    me, other = pair(sel, body.me, body.other)
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        both = sel.everyone[sel.everyone["user"].isin([me, other])]
+        excerpts = ai_helper.rag.retrieve(both, body.question, fingerprint=ai_helper.rag._fingerprint(both))
+        return {"text": _checked(ai_helper._run(
+            COACH_PROMPT, feature="coach", me=me, other=other, question=body.question,
+            facts=relationship.for_ai(relationship.analyse(sel.everyone, me, other)),
+            excerpts="\n---\n".join(x["text"] for x in excerpts) or "(none)",
+            messages=ai_helper._messages_block(both, limit=COACH_MESSAGES),
+            history="\n".join(f"{me}: {t.question}\nYou: {t.answer}" for t in body.history[-4:]) or "(nothing yet)",
+        ))}
+
+
+@router.post("/reply", summary="Three replies to choose from")
+def reply_help(sel: CurrentSelection, body: ReplyWish) -> dict:
+    me, other = pair(sel, body.me, body.other)
+    _require_ai()
+    with use_cache(sel.chat.cache):
+        both = sel.everyone[sel.everyone["user"].isin([me, other])]
+        last = ai_helper._messages_block(both, other, limit=1).split(": ", 1)[-1]
+        text = _checked(ai_helper._run(
+            REPLY_PROMPT, feature="reply", me=me, other=other, message=body.message.strip() or last,
+            goal=body.goal.strip() or "(not said: a natural answer)", tone=body.tone,
+            style=ai_helper._messages_block(both, me, limit=15), messages=ai_helper._messages_block(both, limit=30),
+        ))
+        found = [re.sub(r'^"(.*)"$', r"\1", x.strip()) for x in re.findall(r"^\s*\d[.)]\s*(.+)$", text, re.MULTILINE)]
+        return {"to": body.message.strip() or last, "replies": found[:3] or [text]}
 
 
 @router.post("/quality", summary="Conversation score; the explanation needs AI, the score does not")

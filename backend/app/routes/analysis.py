@@ -16,6 +16,7 @@ from wordcloud import WordCloud
 from ..engine import (
     MAX_TOPIC_MESSAGES, analytics, config, helper, nlp_helper, sentiment, spread_sample, topics, toxicity, utils,
 )
+from .. import relationship
 from ..selection import CurrentSelection, Selection, require_person
 from ..serialize import by_period, clean, counts, crosstab, records
 from ..streamlit_stub import use_cache
@@ -92,6 +93,27 @@ def compare(sel: CurrentSelection, a: str, b: str) -> list[dict]:
         raise HTTPException(422, "Choose two different people to compare.")
     with use_cache(sel.chat.cache):
         return records(analytics.compare_users(sel.everyone, a, b))
+
+
+def pair(sel: Selection, a: str | None, b: str | None) -> tuple[str, str]:
+    """The two chosen people, or the two who write the most."""
+    writers = sel.everyone.loc[sel.everyone["user"] != config.GROUP_NOTIFICATION_USER, "user"].astype(str).value_counts()
+    if len(writers) < 2:
+        raise HTTPException(422, "This needs two people who wrote something in this selection.")
+    for person in filter(None, (a, b)):
+        require_person(sel.chat, person)
+    a = a or next(p for p in writers.index if p != b)
+    b = b or next(p for p in writers.index if p != a)
+    if a == b:
+        raise HTTPException(422, "Choose two different people.")
+    return a, b
+
+
+@router.get("/relationship", summary="Interest, balance, direction and red flags between two people")
+def between(sel: CurrentSelection, a: str | None = None, b: str | None = None) -> dict:
+    """Compares two people, so the `person` filter does not apply."""
+    with use_cache(sel.chat.cache):
+        return clean(relationship.analyse(sel.everyone, *pair(sel, a, b)))
 
 
 # Finding topics keeps the processor busy: several at once take twice as long as one after another.

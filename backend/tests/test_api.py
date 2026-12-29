@@ -201,6 +201,16 @@ def test_ai_with_a_provider(client, chat, monkeypatch):
         response = client.post(f"{url}/ai/{name}", headers=auth, params=params, json=data)
         assert response.status_code == 200, (name, response.text)
 
+    pair = {"me": "Asha", "other": "Ben"}
+    advice = client.post(f"{url}/ai/coach", headers=auth, json={**pair, "question": "Is {everything} fine?"})
+    assert advice.json() == {"text": "They went to the beach."}
+    assert client.post(f"{url}/ai/coach", headers=auth, json={**pair, "other": "Asha", "question": "?"}).status_code == 422
+    monkeypatch.setattr(ai_helper, "_build_provider_client",
+                        lambda *a, **k: FakeListChatModel(responses=['1. "Sure!"\n2. See you there.\n3) Maybe Sunday?']))
+    replies = client.post(f"{url}/ai/reply", headers=auth, json={**pair, "message": "Are you coming?", "tone": "calm"}).json()
+    assert replies == {"to": "Are you coming?", "replies": ["Sure!", "See you there.", "Maybe Sunday?"]}
+    assert client.post(f"{url}/ai/reply", headers=auth, json=pair).json()["to"]
+
     def broken(*args, **kwargs):
         raise ai_helper.AIRequestError(ai_helper.QUOTA_EXHAUSTED_MESSAGE)
     monkeypatch.setattr(ai_helper, "_cached_ai_request", broken)
