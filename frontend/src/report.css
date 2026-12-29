@@ -16,8 +16,23 @@
   --quiet: #6a80a6; /* bars that are not the point */
   --cold: #3f5f92;
   --calm: #c0c8d3;
-  --glow: 160 92 90;
+  --glow: 122 106 66;
   --navy: #1d2a40;
+  --act: #1d2a40; /* buttons and what is chosen */
+  --on-act: #fff;
+  --act-over: #31435f;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23161b24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E");
+  --ghost: #1d2a4017;
+  --ghost-over: #1d2a402b;
+  --bar: #eff2f6;
+  --bar-over: #dfe5ed;
+  --raise: #fff;
+  --shine: #fafbfc;
+  --shade: #eef1f5;
+  --good: #39694f;
+  --flag-red: #97403f;
+  --sorry: #efd3d1;
+  --on-sorry: #5c2326;
   --edge: 84px;
   color-scheme: light;
   background: var(--night);
@@ -46,23 +61,23 @@
   --line: #b0a37f;
 }
 .report :focus-visible {
-  outline-color: var(--navy);
+  outline-color: var(--act);
 }
 .navy :focus-visible {
   outline-color: #fff;
 }
 .report .btn.main {
-  background: var(--navy);
-  color: #fff;
+  background: var(--act);
+  color: var(--on-act);
 }
 .report .btn.main:hover {
-  background: #31435f;
+  background: var(--act-over);
 }
 .report .btn.ghost {
-  background: #1d2a4017;
+  background: var(--ghost);
 }
 .report .btn.ghost:hover {
-  background: #1d2a402b;
+  background: var(--ghost-over);
 }
 .lamp {
   fill: var(--lamp, #cfc3a7);
@@ -140,6 +155,10 @@
 .r-get {
   text-decoration: none;
 }
+[data-delete] svg {
+  display: none;
+  width: 22px;
+}
 .r-acts {
   flex: 1;
   display: flex;
@@ -150,7 +169,7 @@
   display: flex;
   padding: 5px;
   border-radius: 99px;
-  background: #eff2f6;
+  background: var(--bar);
 }
 .r-nav a {
   padding: 10px 20px;
@@ -160,11 +179,11 @@
   transition: background 0.2s;
 }
 .r-nav a:hover {
-  background: #dfe5ed;
+  background: var(--bar-over);
 }
 .r-nav a[aria-current] {
-  background: var(--navy);
-  color: #fff;
+  background: var(--act);
+  color: var(--on-act);
   font-weight: 600;
 }
 .r-body {
@@ -235,19 +254,20 @@
   width: 21px;
 }
 .r-subs a:hover {
-  background: #fff;
+  background: var(--raise);
 }
 .r-subs :focus-visible {
   outline-offset: -3px;
 }
 .r-subs [aria-current] {
   background: #cfc3a7;
+  color: #161b24;
 }
 .r-subs [aria-current]:hover {
   background: #cfc3a7;
 }
 .r-subs [aria-current] .d-icon {
-  background: var(--navy);
+  background: #1d2a40;
   color: #f4f2ee;
 }
 .r-subs a[aria-current] > span > span {
@@ -617,9 +637,9 @@
   background: none;
 }
 .r-pills [aria-pressed='true'] {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #fff;
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on-act);
 }
 
 /* ---- windows */
@@ -630,8 +650,8 @@
   background: #0e131b99;
 }
 .report .case .error {
-  background: #efd3d1;
-  color: #5c2326;
+  background: var(--sorry);
+  color: var(--on-sorry);
 }
 
 /* ---- headings */
@@ -710,10 +730,10 @@
   min-width: 0;
   padding: 7px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--raise);
 }
 .r-quick:focus-within {
-  outline: 3px solid var(--navy);
+  outline: 3px solid var(--act);
 }
 .report .r-quick input {
   flex: 1;
@@ -950,8 +970,8 @@
   color: var(--text);
 }
 .r-choice [aria-pressed='true'] {
-  background: var(--navy);
-  color: #fff;
+  background: var(--act);
+  color: var(--on-act);
 }
 .r-numbers {
   margin-right: -6px;
@@ -1425,7 +1445,7 @@ button.r-name:hover {
   padding: 8px;
   border-radius: 6px;
   text-align: center;
-  background: linear-gradient(rgb(205 162 160 / var(--o)) 0 0) var(--well);
+  background: linear-gradient(rgb(var(--glow) / var(--o)) 0 0) var(--well);
 }
 
 /* ---- two sides */
@@ -1790,7 +1810,7 @@ button.r-name:hover {
   transition: background 0.2s;
 }
 .r-files button:hover {
-  background: #fff;
+  background: var(--raise);
 }
 .r-files b {
   display: block;
@@ -1856,7 +1876,7 @@ button.r-name:hover {
 }
 .r-ideas button:hover,
 .r-jobs button:hover {
-  background: #fff;
+  background: var(--raise);
 }
 .r-write {
   position: sticky;
@@ -1974,7 +1994,7 @@ button.r-name:hover {
 .r-wait i {
   height: 260px;
   border-radius: 22px;
-  background: linear-gradient(100deg, #eef1f5 40%, #fafbfc 50%, #eef1f5 60%) 0 / 300% 100%;
+  background: linear-gradient(100deg, var(--shade) 40%, var(--shine) 50%, var(--shade) 60%) 0 / 300% 100%;
   animation: r-sweep 1.4s linear infinite;
 }
 .r-wait i:first-child {
@@ -1994,8 +2014,8 @@ button.r-name:hover {
   margin: 16px 0;
   padding: 16px 20px;
   border-radius: 14px;
-  background: #efd3d1;
-  color: #5c2326;
+  background: var(--sorry);
+  color: var(--on-sorry);
 }
 .r-empty {
   padding: 12svh 0;
@@ -2047,9 +2067,7 @@ button.r-name:hover {
   padding: 10px 44px 10px 52px;
   border-color: transparent;
   border-radius: 99px;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23161b24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E")
-    right 18px center / 12px no-repeat;
+  background: var(--raise) var(--arrow) right 18px center / 12px no-repeat;
   font-weight: 600;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -2098,7 +2116,7 @@ button.r-name:hover {
   --flag: #b39c64;
 }
 .r-flags.red .serious {
-  --flag: #97403f;
+  --flag: var(--flag-red);
 }
 .r-flags.green {
   --flag: #5c8a72;
@@ -2139,7 +2157,7 @@ button.r-name:hover {
   font-weight: 600;
 }
 .up {
-  color: #39694f;
+  color: var(--good);
 }
 .down {
   color: var(--wine);
@@ -2249,6 +2267,18 @@ button.r-name:hover {
   flex: none;
 }
 
+@media (max-width: 960px) {
+  .r-head [data-delete] {
+    padding: 11px;
+  }
+  .r-head [data-delete] span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .r-head [data-delete] svg {
+    display: block;
+  }
+}
 @media (max-width: 1180px) {
   .r-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -2342,7 +2372,7 @@ button.r-name:hover {
     z-index: 7;
     inset: auto 12px max(12px, env(safe-area-inset-bottom));
     justify-content: space-between;
-    background: #fff;
+    background: var(--raise);
     box-shadow: 0 10px 34px #1d2a4040;
   }
   .r-nav a {
@@ -2476,9 +2506,6 @@ button.r-name:hover {
   }
 }
 @media (max-width: 460px) {
-  .r-head [data-delete] {
-    padding-inline: 12px;
-  }
   .r-dialog .r-pair {
     grid-template-columns: 1fr;
   }
@@ -2501,7 +2528,7 @@ button.r-name:hover {
     display: none;
   }
   .r-nav a {
-    padding-inline: 3px;
-    font-size: 15px;
+    padding-inline: 2px;
+    font-size: 14px;
   }
 }

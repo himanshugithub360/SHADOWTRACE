@@ -12,7 +12,17 @@
       body {
         background: #dfe4eb;
       }
+      html[data-light='off'],
+      html[data-light='off'] body {
+        background: #0e131b;
+      }
     </style>
+    <script>
+      // the light as it was left, before anything is drawn
+      try {
+        if (localStorage.getItem('shadowtrace-light') === 'off') document.documentElement.dataset.light = 'off';
+      } catch {}
+    </script>
   </head>
   <body class="report">
     <a class="skip" href="#main">Skip to the report</a>
@@ -28,7 +38,21 @@
       </a>
       <nav class="r-nav" aria-label="Report"></nav>
       <div class="r-acts">
-        <button class="btn ghost compact" data-delete>Delete chat</button>
+        <div class="l-hang"></div>
+        <button class="btn ghost compact" data-delete>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+          </svg>
+          <span>Delete chat</span>
+        </button>
         <a class="btn main compact" href="/#upload">New chat</a>
       </div>
     </header>

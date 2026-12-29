@@ -1,0 +1,295 @@
+/* The lamp that turns the light of the report on and off, and what the light does. Class names start with l-. */
+.l-hang {
+  position: relative;
+  align-self: flex-start;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  margin: -12px auto 0 6px;
+}
+.l-pull {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  view-transition-name: lamp;
+}
+.l-pull:active {
+  cursor: grabbing;
+}
+.l-pull svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 84px;
+  overflow: visible;
+}
+.l-cord {
+  stroke: #46597c;
+}
+.l-shade {
+  fill: #1d2a40;
+  stroke: #7d8ca5;
+}
+/* the beam itself, seen in the air while the light changes */
+.l-beam {
+  display: none;
+  pointer-events: none;
+}
+[data-turning] .l-beam {
+  display: block;
+  opacity: var(--air, 0);
+}
+.l-rim {
+  stroke: #46597c;
+}
+.l-bulb {
+  fill: #fffdf4;
+  stroke: #cfc3a7;
+}
+.l-halo {
+  fill: #e9dcb4;
+  opacity: 0.55;
+  filter: blur(7px);
+}
+[data-light='off'] .l-cord,
+[data-light='off'] .l-rim {
+  stroke: #7d8ca5;
+}
+[data-light='off'] .l-shade {
+  fill: #3a4a68;
+}
+[data-light='off'] .l-bulb {
+  fill: #59657a;
+  stroke: #7d8ca5;
+}
+[data-light='off'] .l-halo {
+  opacity: 0;
+}
+/* while the light changes the bulb burns */
+[data-turning] .l-bulb {
+  fill: #fffdf4;
+  stroke: #cfc3a7;
+  opacity: max(var(--lit, 1), 0.4);
+}
+[data-turning] .l-halo {
+  opacity: calc(var(--lit, 1) * 0.8);
+}
+.l-says {
+  position: absolute;
+  z-index: 1;
+  top: 78px;
+  left: 50%;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #cfc3a7;
+  color: #14181f;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% -8px;
+  transition:
+    opacity 0.2s,
+    translate 0.3s;
+}
+.l-pull:focus-visible .l-says,
+.l-pull.hello .l-says {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (hover: hover) {
+  .l-pull:hover:not(:active) .l-says {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+[data-turning] .l-says,
+.l-pull.held .l-says {
+  visibility: hidden;
+}
+
+/* ---- the light crosses the page: the bright picture is cut to the beam of the lamp and lies on the dark one */
+@keyframes l-show {
+  to {
+    opacity: 1;
+  }
+}
+[data-turning]::view-transition-group(*),
+[data-turning]::view-transition-old(root),
+[data-turning]::view-transition-new(root) {
+  animation: l-show 2.1s;
+  mix-blend-mode: normal;
+}
+[data-turning='off']::view-transition-old(root),
+[data-turning='on']::view-transition-new(root) {
+  z-index: 1;
+}
+[data-turning='off']::view-transition-old(root),
+[data-turning='on']::view-transition-new(root),
+.l-first {
+  mask-image:
+    conic-gradient(
+      from calc(180deg + var(--turn) - var(--spread)) at var(--lx) var(--ly),
+      transparent 0,
+      rgb(0 0 0 / var(--lit)) 12deg calc(var(--spread) * 2 - 12deg),
+      transparent calc(var(--spread) * 2)
+    ),
+    radial-gradient(circle at var(--lx) var(--ly), rgb(0 0 0 / var(--lit)) 20px, transparent 120px);
+}
+[data-turning='off']::view-transition-new(root),
+[data-turning='on']::view-transition-old(root) {
+  z-index: 0;
+}
+[data-turning]::view-transition-old(lamp) {
+  display: none;
+}
+[data-turning]::view-transition-new(lamp) {
+  animation: none;
+}
+
+.l-first {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: #000;
+  opacity: 0.004;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.l-first-air {
+  mask: none;
+  background: none;
+}
+.l-first-air svg {
+  position: absolute;
+  left: 40%;
+  width: 60px;
+  height: 84px;
+  overflow: visible;
+}
+.l-first-air .l-beam {
+  display: block;
+  opacity: 0.9;
+}
+
+/* ---- the torch in the dark */
+.report {
+  isolation: isolate;
+}
+.l-torch {
+  display: none;
+}
+@media (hover: hover) {
+  [data-light='off'] .report:not(.s-on) .l-torch {
+    display: block;
+  }
+}
+.l-torch {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 760px;
+  height: 760px;
+  overflow: hidden;
+  background: radial-gradient(closest-side, #2b3a56, #1a2434 45%, #0e131b00);
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.l-torch.on {
+  opacity: 1;
+}
+.l-torch > div {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+}
+.l-torch i {
+  position: absolute;
+  width: 34px;
+  color: #cfc3a7;
+  opacity: 0.42;
+}
+
+/* ---- the report without light. The story keeps its own colours. */
+[data-light='off'] .report:not(.s-on) {
+  --night: #0e131b;
+  --deep: #1c2533;
+  --panel: #171f2c;
+  --well: #212c3d;
+  --track: #2b374a;
+  --text: #f1f2f5;
+  --soft: #aab5c5;
+  --line: #2c384b;
+  --base: #6f7f99;
+  --field: #111824;
+  --border: #5b6a80;
+  --ivory: #cfc3a7;
+  --wine: #e0d5b9;
+  --quiet: #6f88b3;
+  --cold: #7f9fd6;
+  --calm: #4d5b73;
+  --glow: 207 195 167;
+  --navy: #24324b;
+  --act: #cfc3a7;
+  --on-act: #14181f;
+  --act-over: #e0d7c1;
+  --ghost: #ffffff17;
+  --ghost-over: #ffffff29;
+  --bar: #1a2332;
+  --bar-over: #2a374b;
+  --raise: #222d3f;
+  --shine: #1f2939;
+  --shade: #171f2c;
+  --good: #8fc0a5;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f1f2f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E");
+  --flag-red: #d98a86;
+  --sorry: #4a2628;
+  --on-sorry: #f4dcda;
+  color-scheme: dark;
+}
+/* numbers stand on these squares */
+[data-light='off'] .report:not(.s-on) .r-cross td {
+  --glow: 84 108 150;
+}
+[data-light='off'] .report:not(.s-on) .navy {
+  --panel: #24324b;
+  --well: #30405c;
+  --track: #3a4b69;
+  --line: #3d4e6c;
+}
+/* the ivory cards are lit from inside: dark marks on them, as by day */
+[data-light='off'] .report:not(.s-on) .ivory {
+  color: #14181f;
+  --panel: #c6ba9c;
+  --track: #aa9d7a;
+  --well: #d8ceb6;
+  --text: #14181f;
+  --soft: #37321f;
+  --line: #a99d7c;
+  --base: #6d654c;
+  --ivory: #5f5230;
+  --wine: #463a1c;
+  --quiet: #3f5272;
+  --cold: #2f4a78;
+  --calm: #978b6b;
+  --glow: 70 58 28;
+  --raise: #d8ceb6;
+  --good: #24523a;
+  --flag-red: #7c2c2b;
+  --act: #1d2a40;
+  --on-act: #fff;
+  --act-over: #31435f;
+  --ghost: #1d2a4017;
+  --ghost-over: #1d2a402b;
+}

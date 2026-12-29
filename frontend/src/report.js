@@ -5,6 +5,7 @@ import './report.css';
 import { Gone, call, count, date, h, hourName, saved } from './api.js';
 import { hideTip, setFaces } from './charts.js';
 import { card, deck } from './deck.js';
+import { lamp } from './lamp.js';
 import { GROUPS, SECTIONS } from './sections.js';
 import { story } from './story.js';
 
@@ -13,6 +14,7 @@ const page = $('.r-page');
 const nav = $('.r-nav');
 const strip = $('.r-deck');
 const subs = $('.r-subs');
+const light = lamp($('.l-hang'));
 const STORY = 'shadowtrace-story'; // the chat whose story has been seen in this tab
 const dialog = $('.r-dialog');
 const chat = saved.get();
@@ -152,6 +154,7 @@ async function open({ focus = true, stay = false } = {}) {
   if (inStory()) return tell();
   if (stopStory) sessionStorage.setItem(STORY, chat.id);
   endStory();
+  light.greet();
   const mine = ++turn;
   const section = current();
   hideTip();
