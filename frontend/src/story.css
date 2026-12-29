@@ -15,12 +15,12 @@
 .story,
 .s-screen {
   --ink: #14181f;
-  --ground: #cda2a0;
+  --ground: #cfc3a7;
   --button: #14181f;
   --label: #f4f2ee;
   --veil: #14181f21;
 }
-.story[data-tone='rose'] {
+.story[data-tone='ivory'] {
   --lamp: #f4f2ee;
 }
 .story[data-tone='navy'],
@@ -37,7 +37,7 @@
 .s-screen.end {
   --ink: #f4f2ee;
   --ground: #0e131b;
-  --button: #cda2a0;
+  --button: #cfc3a7;
   --label: #14181f;
   --veil: #ffffff24;
 }
@@ -305,7 +305,7 @@ button.s-circle:hover {
   background: #6b84ad;
 }
 .story .r-cols .top u {
-  background: #cda2a0;
+  background: #cfc3a7;
 }
 .story .r-ends {
   color: inherit;
@@ -347,7 +347,7 @@ button.s-circle:hover {
   animation: r-grow 0.9s calc(0.4s + var(--i) * 0.1s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 .s-race li:first-child i {
-  background: #b27f7d;
+  background: #8f7f5a;
 }
 .s-race b {
   font-size: clamp(20px, 2vw, 30px);
@@ -419,7 +419,7 @@ button.s-circle:hover {
   overflow-wrap: anywhere;
 }
 .s-words .top {
-  color: #cda2a0;
+  color: #cfc3a7;
 }
 .s-words button:hover {
   color: #fff;
@@ -439,10 +439,10 @@ button.s-circle:hover {
 }
 .s-mood i {
   border-radius: 50%;
-  background: #e6cfcd;
+  background: #f1eadb;
 }
 .s-mood .warm {
-  background: #7d4543;
+  background: #6b5b35;
 }
 .s-mood .cold {
   background: #1d2a40;
@@ -502,7 +502,7 @@ button.s-circle:hover {
   font-size: 2.1em;
   line-height: 0.85;
   letter-spacing: -0.07em;
-  color: #cda2a0;
+  color: #cfc3a7;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

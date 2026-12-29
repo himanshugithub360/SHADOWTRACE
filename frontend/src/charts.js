@@ -1,4 +1,4 @@
-// The report's charts. Each returns an element; rose marks what matters, blue-grey is the rest.
+// The report's charts. Each returns an element; ivory marks what matters, blue-grey is the rest.
 import { h } from './api.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -12,7 +12,7 @@ const s = (tag, props = {}, ...inside) => {
 // ---- a person's round badge, in the same colour everywhere: the first four get their own, the rest are grey
 let known = [];
 export const setFaces = (names) => (known = names);
-export const face = (name) => h('span', { class: `r-face-${Math.min(known.indexOf(name) >>> 0, 4)} r-badge`, 'aria-hidden': 'true' }, (name.match(/[\p{L}\p{N}]/u)?.[0] ?? '?').toUpperCase()); // prettier-ignore
+export const face = (name) => h('span', { class: `r-face-${Math.min(known.indexOf(name) >>> 0, 4)} r-badge`, 'aria-hidden': 'true' }, ((/ (\S)$/.exec(name) ?? name.match(/([\p{L}\p{N}])/u))?.[1] ?? '?').toUpperCase()); // prettier-ignore
 
 // ---- one tooltip for every chart: the value first, then what it is
 const tip = h('div', { class: 'r-tip', role: 'status', hidden: true });

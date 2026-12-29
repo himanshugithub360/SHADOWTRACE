@@ -168,7 +168,7 @@ function setUpGround() {
     const g = lit.getContext('2d');
     write(dark, '#1c232e');
     write(black, '#010204');
-    write(lit, '#e6cfcb');
+    write(lit, '#e8dfca');
     // a fingerprint pressed over the whole name
     g.globalCompositeOperation = 'source-atop';
     g.strokeStyle = '#7d8ba0';
@@ -204,7 +204,7 @@ function setUpGround() {
       return f;
     };
     pen.clearRect(0, 0, w, h);
-    pen.fillStyle = glow(pen, [[0, '#f5e4e04d'], [0.35, '#dfe0e026'], [1, '#a3b0c200']]); // prettier-ignore
+    pen.fillStyle = glow(pen, [[0, '#f3ecdc4d'], [0.35, '#dfe0e026'], [1, '#a3b0c200']]); // prettier-ignore
     pen.fillRect(light.x - reach, light.y - reach, reach * 2, reach * 2);
     // each copy is a little larger, seen from the torch: together they make a shadow that points away from it
     const c = cast.getContext('2d');

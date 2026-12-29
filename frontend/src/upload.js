@@ -153,13 +153,15 @@ export function setUpUpload({ onOpen, onClose }) {
     );
   }
 
-  async function sample() {
+  async function sample(e) {
+    const pair = e.currentTarget.dataset.sample === 'pair';
+    const [file, name] = pair ? ['sample-pair.txt', 'Sample chat.txt'] : ['sample-chat.txt', 'Sample group chat.txt'];
     open();
     show('reading');
     try {
-      const res = await fetch('/sample-chat.txt');
+      const res = await fetch(`/${file}`);
       if (!res.ok) throw new Error('The sample chat could not be loaded.');
-      await investigate(new File([await res.blob()], 'sample-chat.txt', { type: 'text/plain' }));
+      await investigate(new File([await res.blob()], name, { type: 'text/plain' }));
     } catch (error) {
       fail('choose', error.message);
     }

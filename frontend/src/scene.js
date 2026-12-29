@@ -519,7 +519,7 @@ vec3 as=AIR(.026)*(.5+gr)+LAMP(.08)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*
     RR = 4.3,
     th = (j) => -0.55 - (Math.PI * 2 * j) / 24,
     at = (t, R, y) => v(CX - Math.sin(t) * R, y, CZ - Math.cos(t) * R);
-  const HR = [
+  const PER_HOUR = [
     1.2, 0.8, 0.5, 0.3, 0.2, 0.2, 0.4, 1.0, 1.7, 1.5, 1.2, 1.1, 1.5, 1.7, 1.3, 1.1, 1.3, 1.8, 2.5, 4.0, 4.7, 4.2, 2.6,
     1.9,
   ]; // messages by hour, tallest 7 to 10 pm
@@ -532,7 +532,7 @@ vec3 as=AIR(.026)*(.5+gr)+LAMP(.08)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*
     paint(`varying vec3 q;varying vec3 nn;varying float z;uniform float H,tm,hot,on;uniform vec3 c;void main(){vec2 s=abs(nn.y)>.5?q.xz:vec2(abs(nn.x)>.5?q.z:q.x,0.);float ed=smoothstep(.13,.2,abs(s.x));float top=exp(-(H-q.y)*3.2);
 float cell=floor(q.y*7.-tm*1.6);float row=fract(q.y*7.-tm*1.6);float msg=step(.28,row)*step(row,.72)*step(abs(s.x),.05+.1*h3(vec3(cell,hot,q.x*0.+3.)))*step(.35,h3(vec3(cell,7.,2.)));
 float lit=abs(nn.y)>.5?1.05:abs(nn.x)>.5?.34:.6;float up=q.y/max(H,.1);vec3 o=c*lit*(.10+.34*up)*(.86+.28*n3(q*vec3(9.,4.,9.)));o+=c*smoothstep(.185,.205,max(abs(s.x),abs(s.y)))*.22*(.3+up);o+=mix(c,LAMP(1.),.5)*msg*(1.-step(.5,abs(nn.y)))*mix(.16,.9,hot);if(hot>.5)o*=1.45;gl_FragColor=vec4(o*on,on);}`);
-  const bars = HR.map((_, j) => {
+  const bars = PER_HOUR.map((_, j) => {
     const h = (22 + j) % 24,
       hot = h >= 19 && h <= 21 ? 1 : 0,
       m = new THREE.Mesh(
@@ -553,7 +553,7 @@ float lit=abs(nn.y)>.5?1.05:abs(nn.x)>.5?.34:.6;float up=q.y/max(H,.1);vec3 o=c*
     m.position.copy(at(th(j), RR, 0));
     m.rotation.y = th(j);
     m.frustumCulled = false;
-    m.h = HR[h] * 0.74;
+    m.h = PER_HOUR[h] * 0.74;
     CL.add(m);
     return m;
   });
@@ -861,7 +861,7 @@ float lit=abs(nn.y)>.5?1.05:abs(nn.x)>.5?.34:.6;float up=q.y/max(H,.1);vec3 o=c*
       cam.aspect = a;
       // The opening is always cut from the middle of one wide picture, so it lines up with the opening film.
       cam.fov = L(36, a < W0 ? (Math.atan((Math.tan(Math.PI / 10) * W0) / a) * 360) / Math.PI : 36, ss(p * 1.5));
-      // slide the picture so the detective and HR's phone keep clear of the text
+      // slide the picture so the detective and the second phone keep clear of the text
       const slide =
         (p < 1 ? -0.15 * (1 - ss(wk * 1.1)) : 0) +
         (p === 2 ? 0.13 * ss((k - 0.86) * 20) * (1 - ss((k - 0.94) * 20)) : 0);

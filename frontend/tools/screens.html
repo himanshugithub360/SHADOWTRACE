@@ -23,7 +23,7 @@
   }
   .chat {
     height: 806px;
-    background: #ebe5e3;
+    background: #e9e4d9;
     color: #171b22;
     position: relative;
   }
@@ -74,7 +74,7 @@
   }
   /* the same chat in the torch light */
   .lit .h {
-    outline: 4px solid #cda2a0;
+    outline: 4px solid #cfc3a7;
   }
   .lit .n {
     visibility: visible;
@@ -160,17 +160,17 @@
       return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})" stroke-width="2.3">${s}</g>`;
     };
     const lines = [
-      ['Vasu', 'Shall we plan a trip for the long weekend?'],
-      ['HR', 'Yes! I vote Goa'],
-      ['Ayush', 'Goa is too crowded, what about Manali?', 0, 1, 'Ayush changes the plan'],
+      ['Person A', 'Shall we plan a trip for the long weekend?'],
+      ['Person B', 'Yes! I vote Goa'],
+      ['Person C', 'Goa is too crowded, what about Manali?', 0, 1, 'a change of plan'],
       ['', 'Manali sounds lovely', 1],
-      ['HR', 'Fine. I’ll book the bus', 0, 1, 'HR does all the work'],
-      ['Ayush', 'Bad news, I failed my driving test again', 0, 1, 'the mood drops here'],
+      ['Person B', 'Fine. I’ll book the bus', 0, 1, 'always the one who helps'],
+      ['Person C', 'Bad news, I failed my driving test again', 0, 1, 'the mood drops here'],
       ['', 'Oh no! You’ll pass next time', 1, 1, 'a reply in 1 minute', 'r'],
-      ['HR', 'Third time lucky!'],
+      ['Person B', 'Third time lucky!'],
     ];
     const chat = (uv) =>
-      `<div class="chat ${uv}"><header>Tycoons<small>Vasu, HR, Ayush</small></header>` +
+      `<div class="chat ${uv}"><header>Group chat<small>Person A, Person B, Person C</small></header>` +
       lines
         .map(
           ([who, text, me, hit, note, side]) =>
@@ -181,12 +181,12 @@
       `<svg class="extra">${print(318, 452, 1, 18)}${print(64, 742, 0.8, -24)}${print(330, 160, 0.7, 30)}
         <path stroke-width="3" d="M262 334c14-6 30-4 38 6m-10-2l10 3 2-11"/></svg></div>`;
     const people = [
-      ['Vasu', 94, '#cda2a0', 'Starts nearly half of all conversations'],
-      ['HR', 89, '#8d9db6', 'Gets things done'],
-      ['Ayush', 90, '#d9d4c8', 'Changes the plan'],
+      ['Person A', 94, '#cfc3a7', 'Starts nearly half of all conversations'],
+      ['Person B', 89, '#8d9db6', 'Gets things done'],
+      ['Person C', 90, '#9db0a2', 'Changes the plan'],
     ];
     const inbox = [
-      ['Tycoons', 'WhatsApp', '12'],
+      ['Group chat', 'WhatsApp', '12'],
       ['Weekend trip', 'Instagram', '3'],
       ['New job', 'LinkedIn', '1'],
       ['College friends', 'Snapchat', '99+'],
@@ -195,27 +195,27 @@
       ['Office', 'Google Chat', '5'],
     ];
     const person = ([n, v, c, t]) =>
-      `<div style="height:806px;background:linear-gradient(#161d28,#07090c);text-align:center;padding-top:96px"><div style="width:210px;height:210px;border-radius:50%;background:${c};margin:auto;font-size:130px;line-height:205px;font-weight:700;color:#14181f">${n[0]}</div><div style="font-size:58px;font-weight:700;letter-spacing:-.03em;margin-top:26px">${n}</div><div style="font-size:132px;line-height:1;font-weight:700;letter-spacing:-.05em;color:${c};margin-top:26px">${v}%</div><div style="font-size:24px;color:#b4bac4">of active evenings</div><div style="font-size:30px;line-height:1.15;font-weight:700;margin:34px 34px 0">${t}</div></div>`;
-    const card = (n, m, t, time, c = '#cda2a0', on = '#14181f') =>
-      `<div style="background:#f5edeb;border-radius:34px;padding:30px 34px;width:640px;position:absolute;left:20px;top:20px;box-shadow:0 0 0 5px ${c}"><b style="color:#3f5f8c;font-size:28px">${n}</b><div style="font-size:42px;line-height:1.15;font-weight:600;margin:6px 0 24px;color:#171b22">${m}</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="background:${c};color:${on};border-radius:14px;font-weight:700;font-size:30px;padding:9px 18px">${t}</span><span style="font-size:24px;color:#5f6670">${time}</span></div></div>`;
+      `<div style="height:806px;background:linear-gradient(#161d28,#07090c);text-align:center;padding-top:96px"><div style="width:210px;height:210px;border-radius:50%;background:${c};margin:auto;font-size:130px;line-height:205px;font-weight:700;color:#14181f">${n.at(-1)}</div><div style="font-size:58px;font-weight:700;letter-spacing:-.03em;margin-top:26px">${n}</div><div style="font-size:132px;line-height:1;font-weight:700;letter-spacing:-.05em;color:${c};margin-top:26px">${v}%</div><div style="font-size:24px;color:#b4bac4">of active evenings</div><div style="font-size:30px;line-height:1.15;font-weight:700;margin:34px 34px 0">${t}</div></div>`;
+    const card = (n, m, t, time, c = '#cfc3a7', on = '#14181f') =>
+      `<div style="background:#f6f1e6;border-radius:34px;padding:30px 34px;width:640px;position:absolute;left:20px;top:20px;box-shadow:0 0 0 5px ${c}"><b style="color:#3f5f8c;font-size:28px">${n}</b><div style="font-size:42px;line-height:1.15;font-weight:600;margin:6px 0 24px;color:#171b22">${m}</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="background:${c};color:${on};border-radius:14px;font-weight:700;font-size:30px;padding:9px 18px">${t}</span><span style="font-size:24px;color:#5f6670">${time}</span></div></div>`;
     const P = {
       chat: chat(''),
       clue: chat('lit'),
-      who: `<div class="d"><h1>Who joins in the evening</h1>${people.map(([n, v, c]) => `<div class="r2">${n} ${v}%<i style="width:${v * 2.6}%;background:${c}"></i></div>`).join('')}<div class="c">Vasu starts nearly half of all conversations.</div></div>`,
+      who: `<div class="d"><h1>Who joins in the evening</h1>${people.map(([n, v, c]) => `<div class="r2">${n} ${v}%<i style="width:${v * 2.6}%;background:${c}"></i></div>`).join('')}<div class="c">One person starts nearly half of all conversations.</div></div>`,
       // the score is left empty: scene.js counts it up
-      report: `<div class="d"><h1>Here’s what really happened</h1><div style="position:absolute;left:24px;top:384px;font-size:22px">Conversation score</div><div style="height:246px"></div><div class="c">Quick replies and very even.</div><div class="c">HR gets things done. Vasu brings people together.</div><div class="c" style="background:#cda2a0;color:#14181f;font-weight:700">Read the full story</div></div>`,
-      inbox: `<div class="d"><h1>All your chats</h1>${inbox.map(([n, m, c], i) => `<div class="row"><i style="background:${['#cda2a0', '#8d9db6', '#d9d4c8', '#ebe5e3'][i % 4]}"></i><div>${n}<br /><span>${m}</span></div><b>${c}</b></div>`).join('')}</div>`,
-      call: `<div style="height:806px;background:linear-gradient(#2a3546,#10151d);text-align:center;padding-top:150px"><i style="display:block;width:170px;height:170px;border-radius:50%;background:#cda2a0;margin:0 auto 34px;box-shadow:0 0 0 24px #ffffff14,0 0 0 52px #ffffff0a"></i><div style="font-size:42px;font-weight:700">HR</div><div style="font-size:21px;color:#b4bac4">Missed call, 2:14 am</div><div style="display:flex;justify-content:center;gap:90px;margin-top:150px"><i style="width:82px;height:82px;border-radius:50%;background:#8d4a50"></i><i style="width:82px;height:82px;border-radius:50%;background:#8d9db6"></i></div></div>`,
+      report: `<div class="d"><h1>Here’s what really happened</h1><div style="position:absolute;left:24px;top:384px;font-size:22px">Conversation score</div><div style="height:246px"></div><div class="c">Quick replies and very even.</div><div class="c">One gets things done. One brings people together.</div><div class="c" style="background:#cfc3a7;color:#14181f;font-weight:700">Read the full story</div></div>`,
+      inbox: `<div class="d"><h1>All your chats</h1>${inbox.map(([n, m, c], i) => `<div class="row"><i style="background:${['#cfc3a7', '#8d9db6', '#9db0a2', '#e9e4d9'][i % 4]}"></i><div>${n}<br /><span>${m}</span></div><b>${c}</b></div>`).join('')}</div>`,
+      call: `<div style="height:806px;background:linear-gradient(#2a3546,#10151d);text-align:center;padding-top:150px"><i style="display:block;width:170px;height:170px;border-radius:50%;background:#cfc3a7;margin:0 auto 34px;box-shadow:0 0 0 24px #ffffff14,0 0 0 52px #ffffff0a"></i><div style="font-size:42px;font-weight:700">Person B</div><div style="font-size:21px;color:#b4bac4">Missed call, 2:14 am</div><div style="display:flex;justify-content:center;gap:90px;margin-top:150px"><i style="width:82px;height:82px;border-radius:50%;background:#8d4a50"></i><i style="width:82px;height:82px;border-radius:50%;background:#8d9db6"></i></div></div>`,
       voice: `<div style="height:806px;background:#10151d;padding:70px 18px">${[1, 0, 1, 1, 0, 1].map((l, k) => `<div style="display:flex;gap:4px;align-items:center;height:84px;width:290px;margin:0 0 20px ${l ? 0 : 64}px;background:${l ? '#222b39' : '#4a5362'};border-radius:20px;padding:0 18px"><i style="border:13px solid transparent;border-left:20px solid #fff;margin-right:2px"></i>${Array.from({ length: 26 }, (_, i) => `<i style="width:4px;border-radius:3px;background:#eef2f8;height:${12 + Math.abs(Math.sin(i * 1.7 + k * 2) * Math.cos(i * 0.6)) * 46}px"></i>`).join('')}</div>`).join('')}</div>`,
-      typing: `<div class="chat"><header>Ayush<small>typing</small></header><div style="margin:470px 18px;background:#fff;border-radius:30px;width:190px;height:96px;display:flex;gap:16px;align-items:center;justify-content:center">${[1, 0.6, 0.3].map((o) => `<i style="width:26px;height:26px;border-radius:50%;background:#3f5f8c;opacity:${o}"></i>`).join('')}</div></div>`,
+      typing: `<div class="chat"><header>Person C<small>typing</small></header><div style="margin:470px 18px;background:#fff;border-radius:30px;width:190px;height:96px;display:flex;gap:16px;align-items:center;justify-content:center">${[1, 0.6, 0.3].map((o) => `<i style="width:26px;height:26px;border-radius:50%;background:#3f5f8c;opacity:${o}"></i>`).join('')}</div></div>`,
       // what flickers through on the other phones for a moment
-      secret: `<div class="chat lit" style="text-align:center;background:#0f131a;--ink:#cda2a0"><svg class="extra">${print(195, 300, 3.1, 8)}</svg><div class="n" style="position:absolute;left:0;right:0;top:560px;font-size:92px;height:90px;line-height:90px">look again</div></div>`,
+      secret: `<div class="chat lit" style="text-align:center;background:#0f131a;--ink:#cfc3a7"><svg class="extra">${print(195, 300, 3.1, 8)}</svg><div class="n" style="position:absolute;left:0;right:0;top:560px;font-size:92px;height:90px;line-height:90px">look again</div></div>`,
       pa: person(people[0]),
       pb: person(people[1]),
       pc: person(people[2]),
-      k1: card('Ayush', 'Goa is too crowded, what about Manali?', 'Changes the plan', '1 March'),
-      k2: card('HR', 'Fine. I’ll book the bus', 'Does the work', '1 March'),
-      k3: card('Ayush', 'I failed my driving test again', 'The mood drops', '21 March'),
+      k1: card('Person C', 'Goa is too crowded, what about Manali?', 'Changes the plan', '1 March'),
+      k2: card('Person B', 'Fine. I’ll book the bus', 'Does the work', '1 March'),
+      k3: card('Person C', 'I failed my driving test again', 'The mood drops', '21 March'),
     };
     const name = location.hash.slice(1);
     if (/^k/.test(name)) document.body.style.cssText = 'background:transparent;width:680px;height:330px';

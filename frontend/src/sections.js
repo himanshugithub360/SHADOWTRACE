@@ -1,11 +1,17 @@
 // What each section of the report shows. Every load() returns the elements of one page.
 import { assistant } from './assistant.js';
+import { bond, brief, direction, flags, humour } from './bond.js';
 import { busiest, count, date, h, hourName, minutes, num } from './api.js';
 import { bars, calendar, clock, columns, crossTable, each, face, heat, line, parts, table } from './charts.js';
 
 // ---- building blocks
 export const top = (title, ...text) =>
-  h('header', { class: 'r-top' }, h('h1', { tabindex: '-1' }, title), ...text.map((t) => h('p', {}, t)));
+  h(
+    'header',
+    { class: 'r-top' },
+    h('h1', { tabindex: '-1' }, title.replace(/ (?=\S(\s|$|[.,]))/g, '\u00a0')),
+    ...text.map((t) => h('p', {}, t)),
+  );
 let ids = 0;
 // numbers: [head, rows] adds a button that swaps the chart for its table
 export const panel = ({ title, note, size = '', controls, numbers }, ...body) => {
@@ -28,7 +34,7 @@ export const panel = ({ title, note, size = '', controls, numbers }, ...body) =>
     return h('div', { class: 'r-title' }, h('div', {}, h('h2', { id }, title), note && h('p', {}, note)), h('div', { class: 'r-tools' }, controls, button)); // prettier-ignore
   }
 };
-const none = (text = 'Not enough messages here to say anything yet.') => h('p', { class: 'r-none' }, text);
+export const none = (text = 'Not enough messages here to say anything yet.') => h('p', { class: 'r-none' }, text);
 export const choice = (name, options, value, onchange) => {
   const box = h('div', { class: 'r-choice', role: 'group', 'aria-label': name });
   const draw = () =>
@@ -65,7 +71,7 @@ export const live = (ctx, make) => {
   run();
   return [box, run];
 };
-const grid = (...inside) => h('div', { class: 'r-grid' }, inside);
+export const grid = (...inside) => h('div', { class: 'r-grid' }, inside);
 const facts = (rows) =>
   h(
     'dl',
@@ -82,7 +88,7 @@ const cut = (text, n) => (text.length > n ? `${text.slice(0, n).trimEnd()}…` :
 const everyone = (ctx, what) =>
   ctx.person ? h('p', { class: 'r-note' }, `${what} compares everyone, whichever person is chosen above.`) : '';
 // long lists of people start with the first eight
-const some = (rows, draw, n = 8) => {
+export const some = (rows, draw, n = 8) => {
   if (rows.length <= n) return draw(rows);
   const box = h('div', {}, draw(rows.slice(0, n)));
   box.append(h('button', { class: 'link', onclick: () => box.replaceChildren(draw(rows)) }, `Show all ${rows.length}`));
@@ -125,7 +131,7 @@ const SIGNALS = {
 };
 const more = (id, text) => h('a', { class: 'r-go', href: `#${id}` }, text);
 async function overview(ctx) {
-  const [all, people, activity, quality] = await Promise.all([ctx.get('overview'), ctx.get('people'), ctx.get('activity'), ctx.get('ai/quality', {}, 'POST')]); // prettier-ignore
+  const [all, people, activity, quality, between] = await Promise.all([ctx.get('overview'), ctx.get('people'), ctx.get('activity'), ctx.get('ai/quality', {}, 'POST'), brief(ctx)]); // prettier-ignore
   const { totals, kpis } = all;
   const ranked = [...people.participants].sort((a, b) => b.messages - a.messages);
   const lead = ranked[0];
@@ -185,7 +191,7 @@ async function overview(ctx) {
   return [
     h('div', { class: 'r-hello' }, top(title, said), ask),
     h('div', { class: 'r-bento' },
-      panel({ title: 'Conversation score', size: 's4 rose' },
+      panel({ title: 'Conversation score', size: 's4 ivory' },
         h('p', { class: 'r-score' }, h('b', {}, String(Math.round(quality.score))), 'out of 100'),
         h('ul', { class: 'r-signals' }, signals.map((x) => h('li', {}, h('span', { title: x.why }, x.name), h('i', { style: { '--w': x.value } }), h('b', {}, `${Math.round(x.value * 100)}`)))),
         best.value > weak.value && h('p', { class: 'r-note' }, `Strongest: ${best.name.toLowerCase()}. Most to gain: ${weak.name.toLowerCase()}.`)),
@@ -194,6 +200,7 @@ async function overview(ctx) {
       panel({ title: `Most alive at ${hourName(peak)}`, note: `Busiest from ${span(start)}`, size: 's4 navy' },
         columns(hours.map((v, i) => ({ value: v, top: [0, 1, 2].some((n) => (start + n) % 24 === i), tip: [count(v, 'message'), `${hourName(i)} to ${hourName(i + 1)}`] })), { label: `Messages by hour, busiest from ${span(start)}`, ends: ['Midnight', 'Noon', '11 pm'], tall: 240 }),
         more('activity', 'See every hour')),
+      between,
       day && panel({ title: 'The biggest day', note: `${date(day.date, 'long')}, ${count(day.messages, 'message')}`, size: 's5' }, moment),
       panel({ title: 'Mood', size: 's4' }, feeling, more('mood', 'See the feelings')),
       panel({ title: ctx.person ? 'Usually replies in' : 'Quickest to reply', size: 's3' },
@@ -267,7 +274,7 @@ async function activity(ctx) {
 const METRICS = { 'Media Shared': 'Media', 'Links Shared': 'Links', 'Emoji Used': 'Emoji', 'Avg Words / Message': 'Words a message', 'Avg Reply Time (min)': 'Minutes to reply' }; // prettier-ignore
 const WEEK = [['avg_messages_per_day', 'Messages a day'], ['messages', 'Messages'], ['words', 'Words'], ['media', 'Media'], ['links', 'Links'], ['emoji', 'Emoji'], ['active_days', 'Active days']]; // prettier-ignore
 // two sides against each other, bars growing from the middle
-const versus = (a, b, rows) =>
+export const versus = (a, b, rows) =>
   h('div', { class: 'r-versus' },
     h('div', { class: 'r-sides' }, h('b', {}, a), h('b', {}, b ?? '')),
     rows.map(([name, x, y]) => {
@@ -524,7 +531,7 @@ async function topics(ctx) {
 }
 
 // ---- tone and language
-const bubble = (m, mark, extra) =>
+export const bubble = (m, mark, extra) =>
   h('li', {}, face(m.user), h('div', {}, h('b', {}, m.user), h('p', {}, mark ? mark(cut(m.message, 1200)) : cut(m.message, 1200)), h('small', {}, `${date(m.date)}, ${date(m.date, 'time')}`, extra ? `. ${extra}` : ''))); // prettier-ignore
 async function tone(ctx) {
   const [s, l] = await Promise.all([ctx.get('safety'), ctx.get('language')]);
@@ -628,9 +635,13 @@ async function download(ctx) {
   ]; // prettier-ignore
 }
 
-export const GROUPS = ['Summary', 'People', 'Time', 'Words', 'Ask'];
+export const GROUPS = ['Summary', 'Bond', 'People', 'Time', 'Words', 'Ask'];
 export const SECTIONS = [
   { id: 'overview', group: 'Summary', name: 'Summary', load: overview },
+  { id: 'bond', group: 'Bond', name: 'Interest and balance', load: bond },
+  { id: 'flags', group: 'Bond', name: 'Red and green flags', load: flags },
+  { id: 'direction', group: 'Bond', name: 'Direction', load: direction },
+  { id: 'humour', group: 'Bond', name: 'Humour and tone', load: humour },
   { id: 'people', group: 'People', name: 'The line-up', load: people },
   { id: 'replies', group: 'People', name: 'Replies', load: conversations },
   { id: 'tone', group: 'People', name: 'Tone and language', load: tone },

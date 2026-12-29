@@ -73,7 +73,7 @@ const SCREENS = [
         } }, inside); // prettier-ignore
       }),
     );
-    return { tone: 'rose', title: ranked.length > 1 ? `${cut(lead.name, 26)} keeps this chat going.` : `${cut(lead.name, 26)} is on the case alone.`, text, art }; // prettier-ignore
+    return { tone: 'ivory', title: ranked.length > 1 ? `${cut(lead.name, 26)} keeps this chat going.` : `${cut(lead.name, 26)} is on the case alone.`, text, art }; // prettier-ignore
   },
   function when({ activity }) {
     if (!activity) return;
@@ -136,7 +136,7 @@ const SCREENS = [
     );
     const title = warm >= cold ? (warm ? `${warm}% of this chat is warm.` : 'This chat stays neutral.') : `Cold words win, ${cold}% to ${warm}%.`; // prettier-ignore
     return {
-      tone: 'rose',
+      tone: 'ivory',
       title,
       text: 'Imagine only a hundred messages. A computer judged the tone, so jokes can fool it.',
       art,
@@ -191,7 +191,7 @@ export function story(root, ctx, { at = 0, moved, leave, trouble }) {
     stage,
     foot,
   );
-  root.dataset.tone = 'rose';
+  root.dataset.tone = 'ivory';
   root.hidden = false;
 
   function go(i, { focus = true } = {}) {

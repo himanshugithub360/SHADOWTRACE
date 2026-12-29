@@ -35,13 +35,13 @@ const GUIDES = {
       ['options', '', ['Report', 'Clear chat', '*Export chat', 'Add shortcut']],
     ],
     ['Choose Without media', ['sheet', 'Include media?', ['*Without media', 'Include media']]],
-    upload('WhatsApp Chat with Tycoons.txt'),
+    upload('WhatsApp Chat with Group chat.txt'),
   ],
   iphone: [
     ['Open the chat and tap its name', ['name']],
-    ['Scroll down and tap Export Chat', ['list', 'Tycoons', ['Search', 'Mute', 'Add to Favourites', '*Export Chat', 'Clear Chat']]],
+    ['Scroll down and tap Export Chat', ['list', 'Group chat', ['Search', 'Mute', 'Add to Favourites', '*Export Chat', 'Clear Chat']]],
     ['Choose Without Media', ['sheet', 'Export Chat', ['Attach Media', '*Without Media']]],
-    upload('WhatsApp Chat - Tycoons.zip'),
+    upload('WhatsApp Chat - Group chat.zip'),
   ],
   instagram: meta('Instagram', 'instagram-messages.zip'),
   messenger: meta('Messenger', 'facebook-messages.zip'),
@@ -125,8 +125,8 @@ const status = () => {
 const top = (title, hit) => {
   const bar = make('div', 'bar', svg(BACK));
   if (hit !== undefined) {
-    const faces = make('em', '', make('i', '', 'V'), make('i', '', 'H'), make('i', '', 'A'));
-    bar.append(faces, make('b', hit === 'name' ? 'hit' : '', title, make('small', '', 'Vasu, HR, Ayush')));
+    const faces = make('em', '', make('i', '', 'A'), make('i', '', 'H'), make('i', '', 'A'));
+    bar.append(faces, make('b', hit === 'name' ? 'hit' : '', title, make('small', '', 'Person A, Person B, Person C')));
     bar.append(make('span', `dots${hit === 'dots' ? ' hit' : ''}`, make('i'), make('i'), make('i')));
   } else bar.append(make('b', '', title));
   return bar;
@@ -134,25 +134,25 @@ const top = (title, hit) => {
 const chatScreen = (hit) => {
   const talk = make('div', 'talk', make('small', '', '1 March'));
   const said = [
-    ['Vasu', 'Shall we plan a trip for the long weekend?', '19:58'],
-    ['HR', 'Yes! I vote Goa', '20:01'],
-    ['Ayush', 'Goa is too crowded, what about Manali?', '20:03'],
+    ['Person A', 'Shall we plan a trip for the long weekend?', '19:58'],
+    ['Person B', 'Yes! I vote Goa', '20:01'],
+    ['Person C', 'Goa is too crowded, what about Manali?', '20:03'],
     ['', 'Manali sounds lovely', '20:04'],
-    ['HR', 'Fine. I’ll book the bus', '20:06'],
+    ['Person B', 'Fine. I’ll book the bus', '20:06'],
   ];
   said.forEach(([who, text, at], i) => {
-    const p = make('p', who ? who.toLowerCase() : 'me');
+    const p = make('p', who ? who.at(-1).toLowerCase() : 'me');
     if (who) p.append(make('b', '', who));
     p.append(text, make('time', '', at));
     p.style.animationDelay = `${i * 70}ms`;
     talk.append(p);
   });
-  return [top('Tycoons', hit), talk, make('div', 'write', make('span', '', 'Message'), svg('M4 12l16-8-5 16-3-7z'))];
+  return [top('Group chat', hit), talk, make('div', 'write', make('span', '', 'Message'), svg('M4 12l16-8-5 16-3-7z'))];
 };
 const site = (...inside) => [make('div', 'address', 'ShadowTrace'), make('div', 'site', ...inside)];
 const SCREENS = {
   list: (title, rows) => {
-    const me = make('div', 'me-card', make('i', '', 'V'), make('b', '', 'Vasu', make('small', '', 'Your account')));
+    const me = make('div', 'me-card', make('i', '', 'A'), make('b', '', 'Person A', make('small', '', 'Your account')));
     return [top(title), ...(title === 'Settings' ? [me] : []), make('div', 'rows', ...rows.map((r) => row(r, true)))];
   },
   wait: (title, [line]) => [
@@ -184,8 +184,8 @@ const SCREENS = {
       make('b', 'big', 'First findings'),
       make('small', '', 'Busiest from 7 pm to 10 pm'),
       make('div', 'hours', ...bars),
-      fact('Starts the most', 'Vasu'),
-      fact('Replies fastest', 'Ayush'),
+      fact('Starts the most', 'Person A'),
+      fact('Replies fastest', 'Person C'),
     );
   },
 };

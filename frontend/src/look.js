@@ -3,8 +3,8 @@ export const LOOK = {
   night: '#07090c',
   air: '#a3b0c2', // mist, sky and wet street
   stone: '#8b95a3', // ordinary things: towers, lines
-  accent: '#cda2a0', // what the detective found
-  lamp: '#f5e4e0', // the torch
+  accent: '#cfc3a7', // what the detective found
+  lamp: '#f3ecdc', // the torch
 };
 // a colour as text for a shader, k times as bright
 export const glsl = (THREE, hex, k = 1) => {

@@ -64,6 +64,12 @@ const ctx = {
   file: (path, extra) => ask(`/${path}${query(extra)}`, { raw: true }),
   aiStatus: () => (ctx.status ??= call('/api/ai/status')),
   setPerson: (person) => apply({ person }),
+  // the messages of a few days, as they were written
+  between: (date_from, date_to) => {
+    history.pushState(null, '', '#messages');
+    apply({ date_from, date_to });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  },
   go: (id, note) => {
     ctx.note = note; // what the next section should start with, such as a word to search for
     if (location.hash === `#${id}`) open();
@@ -144,6 +150,8 @@ async function open({ focus = true, stay = false } = {}) {
   subs.replaceChildren(
     ...near.map((x) => h('a', { href: `#${x.id}`, 'aria-current': x === section && 'page' }, x.name)),
   );
+  const tab = subs.querySelector('[aria-current]');
+  if (tab) subs.scrollLeft = tab.offsetLeft - subs.offsetLeft - 24;
   document.title = `${section.name} · ShadowTrace`;
   const wait = h('div', { class: 'r-wait', role: 'status', 'aria-label': 'Looking for clues' }, h('i'), h('i'), h('i'), h('i')); // prettier-ignore
   const slow = setTimeout(() => mine === turn && page.replaceChildren(wait), stay ? 500 : 120);

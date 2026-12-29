@@ -3,7 +3,7 @@
 import { make, setUpPhone } from './phone.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const PEOPLE = { Vasu: '#cda2a0', HR: '#7f9cc6', Ayush: '#d9d4c8' };
+const PEOPLE = { 'Person A': '#cfc3a7', 'Person B': '#7f9cc6', 'Person C': '#9db0a2' };
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 export async function setUpEvidence() {
@@ -53,22 +53,22 @@ function setUpQuestions(chat) {
   };
   const late = chat.filter((m) => m.text.includes('running late'));
   const evening = chat.filter((m) => m.hour >= 19 && m.hour < 22).length;
-  const all = ['Vasu', 'HR', 'Ayush'];
+  const all = ['Person A', 'Person B', 'Person C'];
   // options, the right one, then the answer
   const ANSWERS = {
-    starts: [all, 'Vasu', 'Vasu does.', 'Vasu opened 95 of the 209 conversations.', () => [
-      bars([['Vasu', 95], ['HR', 60], ['Ayush', 54]], (n) => n),
+    starts: [all, 'Person A', 'Person A does.', 'Person A opened 95 of the 209 conversations.', () => [
+      bars([['Person A', 95], ['Person B', 60], ['Person C', 54]], (n) => n),
       quote('Shall we plan a trip'),
     ]],
-    replies: [all, 'Ayush', 'Ayush, in about 5 minutes.', 'Vasu starts the most, and takes the longest to answer.', () => [
-      bars([['Ayush', 4.7], ['HR', 7], ['Vasu', 11.1]], (n) => `${Math.round(n)} min`),
+    replies: [all, 'Person C', 'Person C, in about 5 minutes.', 'Person A starts the most, and takes the longest to answer.', () => [
+      bars([['Person C', 4.7], ['Person B', 7], ['Person A', 11.1]], (n) => `${Math.round(n)} min`),
       quote('Goa is too crowded'),
     ]],
     awake: [['Morning', 'Afternoon', 'Evening'], 'Evening', 'Between 7 and 10 pm.', `${evening} of the ${chat.length} messages were sent in those three hours.`, () => [hours()]],
-    late: [all, 'Ayush', 'Ayush. Every time.', `Ayush wrote “I’m running late, sorry” ${late.length} times. Nobody else did.`, () => [
-      bars([['Ayush', late.length], ['HR', 0], ['Vasu', 0]], (n) => n),
+    late: [all, 'Person C', 'Person C. Every time.', `Person C wrote “I’m running late, sorry” ${late.length} times. Nobody else did.`, () => [
+      bars([['Person C', late.length], ['Person B', 0], ['Person A', 0]], (n) => n),
     ]],
-    said: [all, 'Ayush', 'Ayush, on 21 March.', 'And this is how the others answered.', () => [
+    said: [all, 'Person C', 'Person C, on 21 March.', 'And this is how the others answered.', () => [
       quote('failed my driving test'), quote('Oh no! You’ll pass'), quote('Third time lucky'),
     ]],
   }; // prettier-ignore
@@ -157,7 +157,7 @@ function setUpWall(chat) {
     if (picked) {
       const reach = Math.min(w * 0.2, 170);
       const glow = pen.createRadialGradient(picked.x * w, picked.y * h, 0, picked.x * w, picked.y * h, reach);
-      glow.addColorStop(0, '#f5e4e04d');
+      glow.addColorStop(0, '#f3ecdc4d');
       glow.addColorStop(1, '#a3b0c200');
       pen.fillStyle = glow;
       pen.fillRect(0, 0, w, h);

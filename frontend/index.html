@@ -6,7 +6,7 @@
     <title>ShadowTrace: every conversation leaves a trace</title>
     <meta
       name="description"
-      content="Upload a chat from WhatsApp, Instagram, Messenger, Snapchat, LinkedIn, Telegram or Google Chat and see who starts it, when you really talk and how the mood moved."
+      content="Are they losing interest? When did it change? Upload a chat from WhatsApp, Instagram, Messenger, Snapchat, LinkedIn, Telegram or Google Chat and see the pattern, with the messages that prove it."
     />
     <meta name="theme-color" content="#07090c" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -18,13 +18,13 @@
     </style>
   </head>
   <body>
-    <a class="skip" href="#answers">Skip the animated story</a>
+    <a class="skip" href="#reread">Skip the animated story</a>
 
     <header class="nav">
       <a class="brand" href="#top">
         <svg viewBox="8 6 48 48" aria-hidden="true">
           <path d="M14 40L40 12a14 14 0 0 1 12 20z" fill="#8b95a3" />
-          <circle cx="43" cy="22" r="13" fill="#e6cfcb" />
+          <circle cx="43" cy="22" r="13" fill="#e8dfca" />
           <path d="M8 46l8-8 6 6-8 8z" fill="#c3cad4" />
         </svg>
         <span><b>SHADOWTRACE</b><small>Every conversation leaves a trace.</small></span>
@@ -32,11 +32,12 @@
       <nav aria-label="Main">
         <ul class="tabs">
           <li data-part=".story"><a href="#top">Home</a></li>
-          <li data-part=".ask, .wall, .tells">
+          <li data-part=".reread, .doubts, .tells, .ask, .wall">
             <button aria-expanded="false" aria-controls="m-features">Features</button>
             <ul class="drop-list" id="m-features">
               <li><a href="#tells">Everything it finds</a></li>
-              <li><a href="#answers">Who starts, who replies</a></li>
+              <li><a href="#doubts">Find your question</a></li>
+              <li><a href="#answers">Test yourself on a chat</a></li>
               <li><a href="#top" data-jump="clock">When you really talk</a></li>
               <li><a href="#top" data-jump="mood">How the mood moved</a></li>
               <li><a href="#wall">Every message on one wall</a></li>
@@ -55,7 +56,7 @@
               <li><a href="#how" data-pick="google">Google Chat analysis</a></li>
             </ul>
           </li>
-          <li data-part=".privacy">
+          <li data-part=".privacy, .asked">
             <button aria-expanded="false" aria-controls="m-resources">Resources</button>
             <ul class="drop-list" id="m-resources">
               <li><a href="#how">How to get your chat</a></li>
@@ -96,39 +97,39 @@
           <div class="shade"></div>
 
           <div class="scene hero" data-scene="street">
-            <h1 aria-label="What are your chats really saying?">
-              What are your
+            <h1 aria-label="The answer is in your chat.">
+              The answer is in your
               <span class="turn"
                 ><span class="on">WhatsApp</span><span>Instagram</span><span>Messenger</span><span>Snapchat</span
                 ><span>LinkedIn</span><span>Telegram</span><span>Google Chat</span></span
               >
-              chats really saying?
+              chat.
             </h1>
-            <p>Upload one. ShadowTrace follows the clues and shows you who, when and how it felt.</p>
+            <p>See who pulls away, what changed and when, in the conversation you keep rereading.</p>
             <div class="actions">
               <button class="btn main" data-upload>Upload a chat</button>
               <button class="btn ghost" data-sample>Try a sample chat</button>
             </div>
           </div>
           <div class="scene" data-scene="clues">
-            <h2>Read between the messages.</h2>
-            <p>The torch finds what you scrolled past: a changed plan, a quiet favour, a bad day.</p>
+            <h2>You scrolled past the clue.</h2>
+            <p>A changed plan, a quiet favour, a bad day. ShadowTrace goes back and marks them for you.</p>
           </div>
           <div class="scene" data-scene="clock">
             <h2>The hours give you away.</h2>
-            <p>Each tower is one hour of the day. In this group, the evening comes alive from 7 to 10 pm.</p>
+            <p>Each tower is one hour of the day. When somebody moves out of your hours, you’ll see it here first.</p>
           </div>
           <div class="scene" data-scene="mood">
             <h2>Every mood leaves a mark.</h2>
-            <p>On 21 March the line falls: a driving test went wrong. Then the friends lift it again.</p>
+            <p>The line falls on one day in March. Now you know the day, and you can read what was said.</p>
           </div>
           <div class="scene" data-scene="people">
             <h2>Everyone plays a part.</h2>
-            <p>Vasu starts it. HR sorts it out. Ayush changes the plan. All three join in almost every evening.</p>
+            <p>One starts it, one sorts it out, one changes the plan.</p>
           </div>
           <div class="scene" data-scene="report">
             <h2>Case closed.</h2>
-            <p>Everything the chat was telling you, on one page.</p>
+            <p>No more guessing. Everything the chat was telling you, on one page.</p>
             <div class="actions">
               <button class="btn main" data-upload>Upload a chat</button>
             </div>
@@ -136,10 +137,102 @@
         </div>
       </section>
 
+      <section class="reread" id="reread" data-step="0" aria-label="Why reading it again doesn’t help">
+        <div class="rr-hold">
+          <div class="rr-words">
+            <div>
+              <h2>You’ve read it ten times.</h2>
+              <p>Something changed. You can feel it, but you can’t point at it.</p>
+            </div>
+            <div>
+              <h2>The words won’t tell you.</h2>
+              <p>“Fine” is only “fine”. The truth is around it: the wait, the length, the question that never comes.</p>
+            </div>
+            <div>
+              <h2>The pattern will.</h2>
+              <p>ShadowTrace measures what you can only feel, and shows you the messages that prove it.</p>
+              <div class="actions">
+                <button class="btn dark" data-upload>Upload a chat</button>
+                <button class="btn plain" data-sample="pair">See this one solved</button>
+              </div>
+            </div>
+          </div>
+          <div class="thread">
+            <h3>22 March</h3>
+            <p class="mine">How was your day?<small>22:31</small></p>
+            <p>fine<small>23:34</small></p>
+            <em>63 minutes to answer. It used to take 5.</em>
+            <h3>27 March</h3>
+            <p class="mine">Did something happen? You are so quiet<small>20:33</small></p>
+            <p>busy<small>21:31</small></p>
+            <em>One word again. Once 1 message in 26, now 8 in 13.</em>
+            <h3>31 March</h3>
+            <p class="mine">Shall we call tonight?<small>22:16</small></p>
+            <p>maybe another time<small>23:30</small></p>
+            <em>No question back. 35 before, none in three weeks.</em>
+            <small class="made-up">From a made-up chat, measured by ShadowTrace</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="doubts" id="doubts">
+        <h2>What do you need to find out?</h2>
+        <ul>
+          <li>
+            <button data-tell="Interest level">
+              <b>Are they losing interest?</b
+              ><span>Who writes first, who answers and who asks, scored for each of you.</span>
+            </button>
+          </li>
+          <li>
+            <button data-tell="Hot and cold">
+              <b>When did it change?</b><span>The week it went cold, and what was said around it.</span>
+            </button>
+          </li>
+          <li>
+            <button data-tell="Give and take">
+              <b>Am I the only one trying?</b
+              ><span>Your part of the work, in messages, words, questions and plans.</span>
+            </button>
+          </li>
+          <li>
+            <button data-tell="Red flags">
+              <b>Is this a red flag?</b
+              ><span>Threats, control, guilt and silence, each with the message behind it.</span>
+            </button>
+          </li>
+          <li>
+            <button data-tell="Direction">
+              <b>Where is this going?</b><span>Closer, steady or apart: the last weeks against everything before.</span>
+            </button>
+          </li>
+          <li>
+            <button data-tell="Help me reply">
+              <b>What do I say now?</b
+              ><span>Three replies in the tone you choose, and a coach to think it through.</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <section class="tells" id="tells">
+        <h2>See what your conversations are really telling you</h2>
+        <p>Choose a finding. Every result here is real, from one made-up chat between two people.</p>
+        <div class="board">
+          <ul class="t-list"></ul>
+          <div class="t-card" aria-live="polite"></div>
+          <ul class="t-list"></ul>
+        </div>
+        <div class="actions">
+          <button class="btn dark" data-upload>See this for your chat</button>
+          <button class="btn plain" data-sample="pair">Open this sample</button>
+        </div>
+      </section>
+
       <section class="ask" id="answers">
         <div>
           <h2>How well can you read a chat?</h2>
-          <p>Three friends, 875 messages. Make your guess first, then see the evidence.</p>
+          <p>Everyone thinks they’d notice. Guess first, then see the evidence.</p>
           <ul>
             <li>
               <button data-ask="starts" aria-pressed="false">Who starts the conversation?<small></small></button>
@@ -176,9 +269,9 @@
         </div>
         <div class="people" role="group" aria-label="Show messages from">
           <button data-person="" aria-pressed="true">Everyone</button>
-          <button data-person="Vasu" aria-pressed="false">Vasu</button>
-          <button data-person="HR" aria-pressed="false">HR</button>
-          <button data-person="Ayush" aria-pressed="false">Ayush</button>
+          <button data-person="Person A" aria-pressed="false">Person A</button>
+          <button data-person="Person B" aria-pressed="false">Person B</button>
+          <button data-person="Person C" aria-pressed="false">Person C</button>
         </div>
         <div class="plot">
           <div class="times" aria-hidden="true">
@@ -192,39 +285,6 @@
           <div class="found" aria-live="polite"></div>
         </div>
         <div class="months" aria-hidden="true"><span>February</span><span>March</span><span>April</span></div>
-      </section>
-
-      <section class="tells" id="tells">
-        <h2>See what your conversations are really telling you</h2>
-        <p>Choose a finding. These are the real results for the made-up sample chat.</p>
-        <div class="board">
-          <ul class="t-list"></ul>
-          <div class="t-card" aria-live="polite"></div>
-          <ul class="t-list"></ul>
-        </div>
-        <button class="btn dark" data-upload>See this for your chat</button>
-      </section>
-
-      <section class="which">
-        <h2>Which chat would you open first?</h2>
-        <dl>
-          <div>
-            <dt>Friends</dt>
-            <dd>Who makes the plans, and who changes them?</dd>
-          </div>
-          <div>
-            <dt>Partner</dt>
-            <dd>Who writes first, and who waits for a reply?</dd>
-          </div>
-          <div>
-            <dt>Family</dt>
-            <dd>Who keeps everyone talking?</dd>
-          </div>
-          <div>
-            <dt>Work</dt>
-            <dd>Which hours does the team really keep?</dd>
-          </div>
-        </dl>
       </section>
 
       <section class="how" id="how">
@@ -275,23 +335,53 @@
       </section>
 
       <section class="privacy" id="privacy">
-        <div class="lead">
-          <h2>Your chat stays yours</h2>
-          <p>
-            It is held in memory while you look at it and never saved to disk. After an hour without use it is gone, or
-            you can delete it yourself at any time.
-          </p>
-        </div>
-        <div class="faq" id="questions">
+        <h2>Private enough for the chat you’d never show anyone.</h2>
+        <dl>
+          <div>
+            <dt>Never saved</dt>
+            <dd>Your chat is held in memory while you look at it. It is not written to a disk.</dd>
+          </div>
+          <div>
+            <dt>Gone in an hour</dt>
+            <dd>After an hour without use it is deleted. You can also delete it yourself, at any moment.</dd>
+          </div>
+          <div>
+            <dt>AI asks first</dt>
+            <dd>Flags, scores and charts use no AI. The coach sends messages to Google Gemini only after you agree.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="pricing" id="pricing">
+        <h2>One clear answer beats another sleepless night.</h2>
+        <p>Look first. Pay when you want the whole story.</p>
+        <ul class="plans"></ul>
+        <p class="fine">Prices in US dollars. One case is a single payment, not a subscription.</p>
+      </section>
+
+      <section class="asked" id="questions">
+        <h2>Before you open it</h2>
+        <div class="faq">
           <details open>
-            <summary>Will the others know I exported the chat?</summary>
+            <summary>Will the others know?</summary>
             <p>No. The app makes the file for you and tells nobody. Please only upload chats you’re part of.</p>
+          </details>
+          <details>
+            <summary>Can it tell me what somebody feels?</summary>
+            <p>
+              No, and nothing can from messages alone. It measures how somebody writes: how fast, how much, how warmly,
+              and how that changed. You always see the messages behind it, so you can judge for yourself.
+            </p>
+          </details>
+          <details>
+            <summary>What if there is nothing to find?</summary>
+            <p>Then it says so. “No red flags found” and “the contact stays even” are answers too.</p>
           </details>
           <details>
             <summary>Does AI read my messages?</summary>
             <p>
-              Not for the first findings. AI features send names and messages to an outside AI provider, and only when
-              you use them.
+              Only if you say yes. The coach, help with replies, written reports and questions send names and messages
+              to an outside AI provider. Everything else is counted without AI.
             </p>
           </details>
           <details>
@@ -306,36 +396,16 @@
             <p>You choose one conversation from a list. Only that one is kept, and only in memory.</p>
           </details>
           <details>
-            <summary>Do I need an account?</summary>
-            <p>No. Upload the file and the findings appear on the same page.</p>
-          </details>
-          <details>
             <summary>Can I look around without a chat of my own?</summary>
-            <p>
-              Yes. The sample is a made-up chat between three friends, read in exactly the same way as yours would be.
-            </p>
+            <p>Yes. The samples are made-up chats, read in exactly the same way as yours would be.</p>
           </details>
-        </div>
-      </section>
-
-      <section class="pricing" id="pricing">
-        <h2>Free. All of it.</h2>
-        <div>
-          <p>No plans, no card and no account. Every part of the report is included.</p>
-          <ul>
-            <li>The story and the full report</li>
-            <li>Chats from all seven apps</li>
-            <li>AI questions, if you allow them</li>
-            <li>Downloads as Excel, CSV and PDF</li>
-          </ul>
-          <button class="btn dark" data-upload>Upload a chat</button>
         </div>
       </section>
 
       <section class="start">
         <img src="/report.webp" alt="" loading="lazy" />
         <div>
-          <h2>Open your first case.</h2>
+          <h2>Find out tonight.</h2>
           <div class="actions">
             <button class="btn main" data-upload>Upload a chat</button>
             <button class="btn ghost" data-sample>Try a sample chat</button>
@@ -344,13 +414,16 @@
       </section>
     </main>
 
+    <button class="btn main quick" data-upload>Upload a chat</button>
+
     <footer class="foot">
       <canvas aria-hidden="true"></canvas>
       <div class="foot-top">
         <p class="tagline">Every conversation leaves a trace.</p>
         <nav aria-label="Footer">
           <ul>
-            <li><a href="#answers">What it finds</a></li>
+            <li><a href="#tells">What it finds</a></li>
+            <li><a href="#pricing">Pricing</a></li>
             <li><a href="#how">Chat apps</a></li>
             <li><a href="#privacy">Privacy</a></li>
           </ul>
@@ -426,6 +499,15 @@
           <button class="btn ghost" data-again>Upload another chat</button>
           <button class="link" data-delete>Delete this chat now</button>
         </div>
+      </div>
+    </dialog>
+
+    <dialog class="pay" aria-labelledby="pay-title">
+      <h2 id="pay-title">Opens soon</h2>
+      <p>You can’t be charged yet. Until paid plans open, the full report is free for everyone.</p>
+      <div class="actions">
+        <button class="btn dark" data-free>Get the full report free</button>
+        <button class="btn plain">Not now</button>
       </div>
     </dialog>
 
