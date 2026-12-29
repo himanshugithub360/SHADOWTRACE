@@ -481,20 +481,52 @@
       </button>
 
       <div data-step="choose">
-        <h2 id="case-title">Upload a chat</h2>
+        <h2 id="case-title">Which chat is on your mind?</h2>
         <a class="link" href="/report.html" data-back hidden>Go back to your open report</a>
-        <label class="drop">
-          <input type="file" accept=".txt,.zip,.json,.csv" />
-          <strong>Choose the file from your chat app</strong>
-          <span>or drop it here. A .txt, .zip, .json or .csv file, up to 50 MB.</span>
-        </label>
         <p class="error" role="alert" hidden></p>
+        <div class="hand-in">
+          <label class="drop">
+            <input type="file" accept=".txt,.zip,.json,.csv" />
+            <span class="folder">
+              <span class="slip" aria-hidden="true">you okay?<small>22:31</small></span>
+              <span class="slip" aria-hidden="true">fine<small>23:34</small></span>
+              <span class="slip" aria-hidden="true">busy<small>23:41</small></span>
+              <span class="flap">
+                <strong
+                  ><span class="with-mouse">Drop your chat here</span
+                  ><span class="with-touch">Your chat goes here</span></strong
+                >
+                <span class="btn dark">Choose the file</span>
+              </span>
+            </span>
+            <span class="kinds">.txt, .zip, .json or .csv, up to 50 MB</span>
+          </label>
+          <div class="get-file">
+            <h3>Where is it now?</h3>
+            <div class="from" role="group" aria-label="Chat app">
+              <button data-from="whatsapp" aria-pressed="false" aria-label="WhatsApp" title="WhatsApp"></button>
+              <button data-from="instagram" aria-pressed="false" aria-label="Instagram" title="Instagram"></button>
+              <button data-from="messenger" aria-pressed="false" aria-label="Messenger" title="Messenger"></button>
+              <button data-from="snapchat" aria-pressed="false" aria-label="Snapchat" title="Snapchat"></button>
+              <button data-from="linkedin" aria-pressed="false" aria-label="LinkedIn" title="LinkedIn"></button>
+              <button data-from="telegram" aria-pressed="false" aria-label="Telegram" title="Telegram"></button>
+              <button data-from="google" aria-pressed="false" aria-label="Google Chat" title="Google Chat"></button>
+            </div>
+            <div class="route" aria-live="polite">
+              <p><b></b> <span></span></p>
+              <ol></ol>
+            </div>
+            <a class="link" href="#how" data-guide>Watch how it’s done</a>
+          </div>
+        </div>
+        <div class="tryout">
+          <h3>No file yet? Look over our shoulder.</h3>
+          <button data-sample="pair"><b>Two people</b><span>It went cold in March. Why?</span></button>
+          <button data-sample><b>A group of three</b><span>Who keeps it alive?</span></button>
+        </div>
         <p class="note">
-          Your chat is held in memory only and removed after an hour without use. Only upload chats you’re part of.
+          Held in memory only, gone after an hour without use. Please only upload chats you’re part of.
         </p>
-        <a class="link" href="#how" data-guide>How do I get the file?</a><br /><button class="link" data-sample>
-          No file ready? Try a made-up sample chat
-        </button>
       </div>
 
       <div data-step="pick" hidden>
@@ -505,9 +537,10 @@
         <ul class="chats"></ul>
       </div>
       <div data-step="reading" hidden>
-        <h2>Reading the chat</h2>
-        <p role="status">Looking for who, when and how often. Long chats can take a minute.</p>
-        <div class="beam"></div>
+        <h2>Reading between the lines</h2>
+        <p role="status">Long chats can take a minute.</p>
+        <div class="scan" aria-hidden="true"></div>
+        <p class="doing" aria-hidden="true"></p>
       </div>
 
       <div data-step="found" hidden>

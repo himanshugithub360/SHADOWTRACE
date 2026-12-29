@@ -1,5 +1,7 @@
 // The upload window: sends the chat to the backend and shows the first findings.
 import { busiest, call, count, hourName, minutes, saved } from './api.js';
+import { logo } from './logos.js';
+import { route } from './phone.js';
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -19,7 +21,21 @@ export function setUpUpload({ onOpen, onClose }) {
   const old = saved.get(); // opened in this tab before a reload: a new upload replaces it
   let job = null;
 
+  // what is being worked out while the visitor waits
+  const doing = $('.doing');
+  const WORK = ['Who is in this chat', 'Who writes first', 'Who lets it wait', 'Which hours you share'];
+  let turn = 0;
+  const work = (on) => {
+    clearInterval(turn);
+    if (!on) return;
+    let i = 0;
+    doing.textContent = WORK[0];
+    turn = setInterval(() => (doing.textContent = WORK[++i % WORK.length]), 1600);
+  };
+
   const show = (step) => {
+    work(step === 'reading');
+    box.dataset.at = step;
     for (const el of box.querySelectorAll('[data-step]')) el.hidden = el.dataset.step !== step;
     box.scrollTop = 0;
   };
@@ -176,6 +192,28 @@ export function setUpUpload({ onOpen, onClose }) {
 
   document.querySelectorAll('[data-upload]').forEach((b) => b.addEventListener('click', open));
   document.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', sample));
+  // ---- the app the chat is in now: its steps in words
+  const from = [...box.querySelectorAll('[data-from]')];
+  let app = 'whatsapp';
+  const leave = (b) => {
+    app = b.dataset.from;
+    for (const x of from) x.setAttribute('aria-pressed', x === b);
+    const { steps, hint } = route(app);
+    $('.route b').textContent = `${b.title}.`;
+    $('.route span').textContent = hint;
+    $('.route ol').replaceChildren(...steps.map((text) => make('li', text)));
+  };
+  for (const b of from) {
+    b.append(logo(b.dataset.from));
+    b.addEventListener('click', () => leave(b));
+  }
+  leave(from[0]);
+  // the torch over the folder follows the mouse
+  drop.addEventListener('pointermove', (e) => {
+    const area = drop.getBoundingClientRect();
+    drop.style.setProperty('--x', `${e.clientX - area.left}px`);
+    drop.style.setProperty('--y', `${e.clientY - area.top}px`);
+  });
   input.addEventListener('change', () => {
     pick(input.files[0]);
     input.value = '';
@@ -199,10 +237,14 @@ export function setUpUpload({ onOpen, onClose }) {
       fail('found', error.message);
     }
   });
-  $('[data-guide]').addEventListener('click', () => box.close());
+  $('[data-guide]').addEventListener('click', () => {
+    document.querySelector(`.how [data-app="${app}"]`).click();
+    box.close();
+  });
   $('.close').addEventListener('click', () => box.close());
   box.addEventListener('click', (e) => e.target === box && box.close());
   box.addEventListener('close', () => {
+    work(false);
     if (!$('[data-step=reading]').hidden) job?.abort();
     onClose();
   });

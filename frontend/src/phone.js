@@ -190,6 +190,13 @@ const SCREENS = {
   },
 };
 
+// the same steps in words, for the upload window
+export const isApple = /iPhone|iPad/.test(navigator.userAgent);
+export const route = (app) => ({
+  steps: GUIDES[app === 'whatsapp' ? (isApple ? 'iphone' : 'android') : app].slice(0, -1).map(([text]) => text),
+  hint: HINTS[app],
+});
+
 // ---- playing it
 export function setUpPhone() {
   const how = document.querySelector('.how');
@@ -201,7 +208,7 @@ export function setUpPhone() {
   const kinds = [...how.querySelectorAll('[data-kind]')];
   const pause = how.querySelector('[data-play]');
   let app = 'whatsapp';
-  let kind = /iPhone|iPad/.test(navigator.userAgent) ? 'iphone' : 'android';
+  let kind = isApple ? 'iphone' : 'android';
   let step = 0;
   let frame = 0;
   let playing = !calm.matches; // goes on to the next step by itself
