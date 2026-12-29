@@ -145,13 +145,14 @@ button {
   gap: 12px;
   text-decoration: none;
 }
-.brand svg {
-  width: 38px;
+.brand img {
+  width: 48px;
+  height: auto;
   flex: none;
   transition: rotate 0.35s;
 }
-.brand:hover svg {
-  rotate: -14deg;
+.brand:hover img {
+  rotate: -6deg;
 }
 .brand span {
   display: grid;
@@ -1101,9 +1102,9 @@ h3 {
   font-size: clamp(25px, 2.3vw, 34px);
   letter-spacing: -0.035em;
 }
-.both h3 svg {
-  width: 42px;
-  height: 42px;
+.both h3 img {
+  width: 48px;
+  height: 48px;
 }
 .both ul {
   list-style: none;
@@ -3135,8 +3136,8 @@ h3 {
   .brand {
     gap: 8px;
   }
-  .brand svg {
-    width: 28px;
+  .brand img {
+    width: 40px;
   }
   .brand b {
     font-size: 17px;

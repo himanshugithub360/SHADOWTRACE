@@ -188,7 +188,7 @@ export function story(root, ctx, { at = 0, moved, leave, trouble }) {
   const wrong = !ctx.info.date_order_certain && h('button', { class: 'link s-dates', onclick: ctx.switchDates }, 'Dates look wrong? Switch day and month'); // prettier-ignore
   const foot = h('div', { class: 's-foot', hidden: true }, next, back, all, place, wrong);
   root.replaceChildren(
-    h('div', { class: 's-head' }, h('a', { class: 'brand', href: '/', 'aria-label': 'ShadowTrace home' }, document.querySelector('.r-head .brand svg').cloneNode(true), h('span', {}, h('b', {}, 'SHADOWTRACE'))), h('span', { class: 's-name' }, ctx.name)), // prettier-ignore
+    h('div', { class: 's-head' }, h('a', { class: 'brand', href: '/', 'aria-label': 'ShadowTrace home' }, document.querySelector('.r-head .brand img').cloneNode(true), h('span', {}, h('b', {}, 'SHADOWTRACE'))), h('span', { class: 's-name' }, ctx.name)), // prettier-ignore
     bars,
     stage,
     h('div', { class: 's-edge', 'aria-hidden': 'true' }, h('i'), h('i')),
