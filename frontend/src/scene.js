@@ -485,10 +485,7 @@ vec3 as=AIR(.026)*(.5+gr)+LAMP(.08)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*
   const rim2 = new THREE.DirectionalLight(LOOK.lamp, 0.7);
   rim2.position.set(5, 6, 4);
   S.add(rim2);
-  const co = new EffectComposer(
-    r,
-    new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 0 : 2 }),
-  );
+  const co = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 }));
   co.addPass(new RenderPass(S, cam));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.7, 0.8);
   // The glow blurs: one broken pixel (not a number) would turn the whole picture black.
@@ -504,11 +501,13 @@ vec3 as=AIR(.026)*(.5+gr)+LAMP(.08)*pool*(.35+.65*gr)*lp;vec3 o=as*(1.-.6*pd)+c*
       tm: { value: 0 },
       dot1: { value: new THREE.Vector2() },
       crisp: { value: 0.3 },
+      soft: { value: 0 },
     },
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:
+      // without extra samples: smooth the stairs along edges, looking at the four corners first
       // sharpen against the four neighbours, never beyond them, so edges stay clean
-      'uniform sampler2D tDiffuse;uniform float tm,crisp;uniform vec2 dot1;varying vec2 u;void main(){vec2 d=u-.5;float q=dot(d,d);vec3 c=vec3(texture2D(tDiffuse,u+d*q*.003).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-d*q*.003).b);vec3 n=texture2D(tDiffuse,u+vec2(0.,dot1.y)).rgb,s=texture2D(tDiffuse,u-vec2(0.,dot1.y)).rgb,e=texture2D(tDiffuse,u+vec2(dot1.x,0.)).rgb,w=texture2D(tDiffuse,u-vec2(dot1.x,0.)).rgb;c=clamp(c+(c*4.-n-s-e-w)*crisp,min(c,min(min(n,s),min(e,w))),max(c,max(max(n,s),max(e,w))));c=mix(c,c*c*(3.-2.*c),.35);c*=1.-q*.75;c+=(fract(sin(dot(gl_FragCoord.xy+tm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;gl_FragColor=vec4(c,1.);}',
+      'uniform sampler2D tDiffuse;uniform float tm,crisp,soft;uniform vec2 dot1;varying vec2 u;float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}vec3 edge(vec3 c){vec3 a=texture2D(tDiffuse,u-dot1).rgb,b=texture2D(tDiffuse,u+vec2(dot1.x,-dot1.y)).rgb,p=texture2D(tDiffuse,u+vec2(-dot1.x,dot1.y)).rgb,q=texture2D(tDiffuse,u+dot1).rgb;float A=lu(a),B=lu(b),P=lu(p),Q=lu(q),M=lu(c),lo=min(M,min(min(A,B),min(P,Q))),hi=max(M,max(max(A,B),max(P,Q)));if(hi-lo<max(.03,hi*.1))return c;vec2 k=vec2(P+Q-A-B,A+P-B-Q);k*=1./(min(abs(k.x),abs(k.y))+max((A+B+P+Q)*.03125,.0078));k=clamp(k,-6.,6.)*dot1;vec3 g=.5*(texture2D(tDiffuse,u-k/6.).rgb+texture2D(tDiffuse,u+k/6.).rgb),h=g*.5+.25*(texture2D(tDiffuse,u-k*.5).rgb+texture2D(tDiffuse,u+k*.5).rgb);float L=lu(h);return L<lo||L>hi?g:h;}void main(){vec2 d=u-.5;float q=dot(d,d);vec3 c=vec3(texture2D(tDiffuse,u+d*q*.003).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-d*q*.003).b);vec3 n=texture2D(tDiffuse,u+vec2(0.,dot1.y)).rgb,s=texture2D(tDiffuse,u-vec2(0.,dot1.y)).rgb,e=texture2D(tDiffuse,u+vec2(dot1.x,0.)).rgb,w=texture2D(tDiffuse,u-vec2(dot1.x,0.)).rgb;c=clamp(c+(c*4.-n-s-e-w)*crisp,min(c,min(min(n,s),min(e,w))),max(c,max(max(n,s),max(e,w))));if(soft>.5){vec3 z=texture2D(tDiffuse,u).rgb,y=edge(z);c+=y-z;}c=mix(c,c*c*(3.-2.*c),.35);c*=1.-q*.75;c+=(fract(sin(dot(gl_FragCoord.xy+tm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;gl_FragColor=vec4(c,1.);}',
   });
   co.addPass(gp);
   // this may run in a worker, which doesn't share the page's fonts
@@ -1203,14 +1202,19 @@ float lit=abs(nn.y)>.5?1.05:abs(nn.x)>.5?.34:.6;float up=q.y/max(H,.1);vec3 o=c*
     for (const [o, was, culled] of all) [o.visible, o.frustumCulled] = [was, culled];
   };
   // full: pixels of the finished picture per CSS pixel. sharp: the part of them the 3D is drawn with.
-  const resize = (w, h, full, sharp = 1) => {
+  // extra: samples per pixel for smooth edges; with none, the last step smooths them
+  const resize = (w, h, full, sharp = 1, extra = 0) => {
     const ratio = full * sharp;
     vw = w;
     vh = h;
     r.setPixelRatio(full);
     r.setSize(w, h, false);
+    co.renderTarget1.samples = co.renderTarget2.samples = extra;
     co.setPixelRatio(ratio);
     co.setSize(w, h);
+    co.renderTarget1.dispose(); // the number of samples only changes with a new picture
+    co.renderTarget2.dispose();
+    gp.uniforms.soft.value = extra ? 0 : 1;
     bloom.setSize((w * ratio) / 2, (h * ratio) / 2); // the glow is soft: half the detail looks the same
     const q = 0.5;
     fl.getRenderTarget().setSize(Math.round(w * ratio * q), Math.round(h * ratio * q));
@@ -1219,5 +1223,23 @@ float lit=abs(nn.y)>.5?1.05:abs(nn.x)>.5?.34:.6;float up=q.y/max(H,.1);vec3 o=c*
     gp.uniforms.dot1.value.set(1 / (w * ratio), 1 / (h * ratio));
     gp.uniforms.crisp.value = 0.16 + 0.3 * (1 - sharp);
   };
-  return { draw, resize, prepare, finish, dispose: () => r.dispose() };
+  // how long the graphics card worked on a picture: milliseconds, 0 = not known yet, null = the browser won't say
+  const stopwatch = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  let query = null;
+  let waiting = false;
+  const timed = (...moment) => {
+    if (!stopwatch || waiting) return void draw(...moment);
+    query ??= gl.createQuery();
+    gl.beginQuery(stopwatch.TIME_ELAPSED_EXT, query);
+    draw(...moment);
+    gl.endQuery(stopwatch.TIME_ELAPSED_EXT);
+    return (waiting = true);
+  };
+  const took = () => {
+    if (!stopwatch) return null;
+    if (!waiting || !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return 0;
+    waiting = false;
+    return gl.getParameter(stopwatch.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6;
+  };
+  return { draw, timed, took, resize, prepare, finish, dispose: () => r.dispose() };
 }
