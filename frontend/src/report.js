@@ -3,10 +3,14 @@ import '@fontsource-variable/instrument-sans';
 import './style.css';
 import './report.css';
 import './glass.css';
+import './calendar.css';
+import './menu.css';
 import { Gone, call, count, date, h, hourName, saved } from './api.js';
+import { calendar } from './calendar.js';
 import { hideTip, setFaces } from './charts.js';
 import { ICONS, card, deck, svg } from './deck.js';
 import { lamp } from './lamp.js';
+import { menu } from './menu.js';
 import { sky } from './sky.js';
 import { GROUPS, SECTIONS } from './sections.js';
 import { story } from './story.js';
@@ -167,6 +171,7 @@ async function open({ focus = true, stay = false } = {}) {
     if (a.textContent === section.group) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   }
+  flow();
   const near = SECTIONS.filter((x) => x.group === section.group);
   subs.hidden = near.length < 2 || !section.group;
   subs.replaceChildren(...near.map((x) => card(x, x === section)));
@@ -208,6 +213,7 @@ const chips = () => {
     chip(`${hourName(filters.hour_from)} to ${hourName(filters.hour_to + 1)}`, { hour_from: 0, hour_to: 23 });
   return list;
 };
+let flow; // moves the drop in the menu
 let top; // the strip with the people and the timeline
 const drawFilters = () => top.update(filters);
 function openFilters() {
@@ -223,8 +229,15 @@ function openFilters() {
         } }, String(o)),
       ),
     ); // prettier-ignore
-  const day = (key, name) =>
-    h('label', {}, name, h('input', { type: 'date', value: next[key], min: info.first_date.slice(0, 10), max: info.last_date.slice(0, 10), onchange: (e) => (next[key] = e.target.value) })); // prettier-ignore
+  const days = calendar({
+    first: info.first_date.slice(0, 10),
+    last: info.last_date.slice(0, 10),
+    from: next.date_from,
+    to: next.date_to,
+    range: true,
+    daily: ctx.whole('overview').then((o) => o.daily),
+    picked: (date_from, date_to) => Object.assign(next, { date_from, date_to }),
+  });
   const hour = (key, name, plus) => {
     const el = h('select', { onchange: (e) => (next[key] = +e.target.value) }, Array.from({ length: 24 }, (_, i) => h('option', { value: String(i) }, hourName(i + plus)))); // prettier-ignore
     el.value = next[key];
@@ -235,7 +248,7 @@ function openFilters() {
   dialog.replaceChildren(
     h('form', { onsubmit: (e) => {
       e.preventDefault();
-      const wrong = (next.date_from && next.date_to && next.date_from > next.date_to && 'The first day comes after the last day.') || (next.hour_from > next.hour_to && 'The first hour comes after the last hour.'); // prettier-ignore
+      const wrong = next.hour_from > next.hour_to && 'The first hour comes after the last hour.';
       problem.textContent = wrong || '';
       problem.hidden = !wrong;
       if (wrong) return;
@@ -243,7 +256,7 @@ function openFilters() {
       apply(next);
     } },
       h('h2', { id: 'f-title' }, 'Dates and hours'),
-      h('div', { class: 'r-pair' }, day('date_from', 'From'), day('date_to', 'To')),
+      days,
       info.date_order_certain ? '' : h('button', { type: 'button', class: 'link', onclick: ctx.switchDates }, 'Dates look wrong? Switch day and month'),
       info.filters.years.length > 1 ? [h('h3', {}, 'Years'), pills('years', info.filters.years)] : '',
       h('h3', {}, 'Months'), pills('months', months),
@@ -305,6 +318,7 @@ async function start() {
       return h('a', { href: `#${id}` }, svg(ICONS[id]), g);
     }),
   );
+  flow = menu(nav);
   drawFilters();
   ctx.whole('overview').then(
     (o) => top.timeline(o.daily),

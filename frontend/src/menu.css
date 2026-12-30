@@ -1,0 +1,226 @@
+/* The menu of the report as a bar of clear glass with a drop in it. Its class names start with m-. */
+[data-glass] .report .r-nav {
+  isolation: isolate;
+  padding: 6px;
+  user-select: none;
+  touch-action: pan-y;
+}
+@media (min-width: 761px) {
+  [data-glass] .report .r-nav {
+    position: relative;
+  }
+}
+/* a soft light in the glass that follows the mouse */
+[data-glass] .r-nav::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(90px 60px at var(--shine-x, 50%) 0, var(--shine), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+@media (hover: hover) {
+  [data-glass] .r-nav:hover::before {
+    opacity: 1;
+  }
+}
+[data-glass] .report .r-nav a {
+  position: relative;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--text) calc(var(--near, 0) * 100%), var(--soft));
+  font-weight: 550;
+  transition: none;
+  -webkit-user-drag: none;
+}
+[data-glass] .report .r-nav a:hover {
+  color: var(--text);
+}
+
+/* ---- the drop */
+.m-drop {
+  display: none;
+}
+[data-glass] .m-drop {
+  --m-rim: conic-gradient(
+    from 210deg,
+    #b9a878,
+    #ffffff 16%,
+    #8ea6d3 34%,
+    #c9d5ec 50%,
+    #cdbf99 66%,
+    #ffffff 82%,
+    #b9a878
+  );
+  position: absolute;
+  z-index: -1;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  display: block;
+  border-radius: 99px;
+  background: radial-gradient(120% 130% at 30% 0, #ffffff, #ffffff00 60%), #ffffff99;
+  box-shadow:
+    inset 0 -5px 10px -5px #6f88b373,
+    inset 0 2px 5px #1d2a4014,
+    0 8px 18px -8px #1d2a4099;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+[data-glass] .m-drop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2.5px;
+  border-radius: inherit;
+  background: var(--m-rim);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* the glint on the upper edge */
+[data-glass] .m-drop::after {
+  content: '';
+  position: absolute;
+  inset: 5px 16px auto;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(#ffffffcc, #ffffff00);
+  filter: blur(1.5px);
+}
+[data-light='off'][data-glass] .m-drop {
+  --m-rim: conic-gradient(
+    from 210deg,
+    #cfc3a7,
+    #f4eedd 16%,
+    #6f88b3 34%,
+    #ffffff2e 50%,
+    #a4946a 66%,
+    #f4eedd 82%,
+    #cfc3a7
+  );
+  background: radial-gradient(120% 130% at 30% 0, #ffffff3d, #ffffff00 60%), #ffffff1f;
+  box-shadow:
+    inset 0 -6px 12px -5px #cfc3a759,
+    0 8px 20px -8px #000000cc;
+}
+[data-light='off'][data-glass] .m-drop::after {
+  background: linear-gradient(#ffffff4d, #ffffff00);
+}
+[data-glass] .m-drop.m-off {
+  opacity: 0;
+}
+
+/* ---- each icon does its own small thing when it is chosen */
+.m-go svg {
+  transform-origin: 50% 60%;
+  animation: m-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.m-go[href='#bond'] svg {
+  animation: m-beat 0.8s ease-in-out;
+}
+.m-go[href='#people'] svg {
+  animation: m-nod 0.8s ease-in-out;
+}
+.m-go[href='#activity'] svg {
+  transform-origin: 50% 50%;
+  animation: m-turn 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.m-go[href='#words'] svg {
+  animation: m-hop 0.7s ease-out;
+}
+.m-go[href='#ask'] svg {
+  animation: m-search 0.95s ease-in-out;
+}
+@keyframes m-pop {
+  from {
+    transform: scale(0.65);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+}
+@keyframes m-beat {
+  20%,
+  60% {
+    transform: scale(1.28);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+}
+@keyframes m-nod {
+  25% {
+    transform: rotate(-14deg);
+  }
+  55% {
+    transform: rotate(11deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes m-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes m-hop {
+  30% {
+    transform: translateY(-6px) scale(0.95, 1.06);
+  }
+  58% {
+    transform: scale(1.14, 0.86);
+  }
+  78% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes m-search {
+  25% {
+    transform: translate(-4px, 2px) rotate(-12deg);
+  }
+  55% {
+    transform: translate(4px, -2px) rotate(10deg) scale(1.12);
+  }
+  80% {
+    transform: translate(1px, 2px);
+  }
+}
+
+/* ---- on a phone: the icon above its name */
+@media (max-width: 760px) {
+  [data-glass] .report .r-nav {
+    border-radius: 24px;
+    padding: 5px;
+  }
+  [data-glass] .report .r-nav a {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding-block: 8px 7px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  [data-glass] .report .r-nav svg {
+    display: block;
+    width: 21px;
+  }
+  [data-glass] .m-drop {
+    top: 5px;
+    bottom: 5px;
+    border-radius: 19px;
+  }
+}
+@media (forced-colors: active) {
+  .m-drop {
+    border: 2px solid Highlight;
+  }
+}
+@media (max-width: 359px) {
+  [data-glass] .report .r-nav a {
+    font-size: 13px;
+  }
+}

@@ -3,6 +3,7 @@ import { assistant } from './assistant.js';
 import { bond, direction, flags, humour } from './bond.js';
 import { summary } from './summary.js';
 import { busiest, count, date, h, hourName, minutes, num } from './api.js';
+import { dayButton } from './calendar.js';
 import { bars, calendar, clock, columns, crossTable, each, face, heat, line, parts, table } from './charts.js';
 
 // ---- building blocks
@@ -504,7 +505,7 @@ async function messages(ctx) {
   return [
     top('Read it again.', 'Search every message. The person and dates chosen above count here too.'),
     h('div', { class: 'r-search' }, box,
-      h('label', {}, 'On one day', h('input', { type: 'date', min: ctx.info.first_date.slice(0, 10), max: ctx.info.last_date.slice(0, 10), onchange: (e) => ((on = e.target.value), load()) })),
+      dayButton({ label: 'On one day', empty: 'Any day', first: ctx.info.first_date.slice(0, 10), last: ctx.info.last_date.slice(0, 10), daily: ctx.whole('overview').then((o) => o.daily), picked: (day) => ((on = day), load()) }),
       h('label', { class: 'r-check' }, h('input', { type: 'checkbox', onchange: (e) => ((pattern = e.target.checked), load()) }), 'Search by pattern (regex)')),
     result, list, more,
   ]; // prettier-ignore
